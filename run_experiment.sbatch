@@ -2,12 +2,16 @@
 #SBATCH --job-name=self_correcting_agent
 #SBATCH --partition=gpu                 # <-- change to your cluster's GPU partition
 #SBATCH --gres=gpu:h200:1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=16              # test workers: the executor runs tests in parallel on these CPUs
 #SBATCH --mem=64G
-#SBATCH --time=12:00:00
+#SBATCH --time=24:00:00
 #SBATCH --array=0-2                    # 3 prompt styles x 4 shards = 12 array tasks
 #SBATCH --output=logs/%x_%A_%a.out
 #SBATCH --error=logs/%x_%A_%a.err
+# Before submitting:
+#   python prepare_data.py              (once; creates data/raw, data/processed, data/private)
+#   mkdir -p logs results
+# The analysis (analyze_results.py) needs NO GPU: run it on the login node after the jobs finish.
 
 set -euo pipefail
 
@@ -23,6 +27,7 @@ MODEL_NAME="/cluster/tufts/c26fa1cs0153/shared/hf_cache/hub/models--Qwen--Qwen2.
 SPLIT="dev"                             # "dev" (90%) for main runs; "eval" (held-out 10%) for the final run
 NUM_PROBLEMS=200
 USE_ALL_TESTS=0                         # 1 = also run the extra use_all_tests condition
+RESULTS_ROOT="results"                  # use e.g. results_pilot together with NUM_PROBLEMS=10 for a pilot
 NUM_SHARDS=1
 PROMPT_STYLES=(base cot react)          # results go to results/base, results/cot, results/react
 
@@ -34,7 +39,7 @@ if [ "${USE_ALL_TESTS}" = "1" ]; then EXTRA_FLAGS="--use_all_tests"; fi
 
 cd "${SLURM_SUBMIT_DIR:-.}"
 source .venv/bin/activate
-echo "Node: $(hostname) | style ${PROMPT_STYLE} | shard ${SHARD_INDEX}/${NUM_SHARDS} | split ${SPLIT}"
+echo "Node: $(hostname) | style ${PROMPT_STYLE} | shard ${SHARD_INDEX}/${NUM_SHARDS} | split ${SPLIT} | CPUs ${SLURM_CPUS_PER_TASK:-?}"
 nvidia-smi || true
 
 python run_experiment.py \
@@ -43,11 +48,11 @@ python run_experiment.py \
     --split "${SPLIT}" \
     --num_problems ${NUM_PROBLEMS} \
     --max_rounds 5 \
-    --reflection_rounds 2 \
+    --bon_n 10 \
     --shard_index ${SHARD_INDEX} \
     --num_shards ${NUM_SHARDS} \
     --data_directory data \
-    --results_root results \
+    --results_root "${RESULTS_ROOT}" \
     ${EXTRA_FLAGS}
 
 echo "Finished style ${PROMPT_STYLE} shard ${SHARD_INDEX}"

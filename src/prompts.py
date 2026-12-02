@@ -1,98 +1,101 @@
-"""Prompt construction and answer parsing for three prompting styles:
-  base  - answer with code only,
+"""Prompts for three styles, applied to every method (full grid):
+  base  - reply with code only,
   cot   - reason step by step, then give code,
-  react - ReAct format: Thought -> Action (code); feedback arrives as an Observation."""
-import re
-from typing import Dict, List
+  react - ReAct: 'Thought:' followed by the code; test results arrive as an 'Observation:'.
 
+Every method starts from the same initial prompt. Multi-round methods keep the FULL
+conversation history: each new round appends the model's previous reply and one new user
+message (test feedback for repair, a self-review request for reflection)."""
+from typing import Dict, List, Optional
+
+from src.config import ExperimentConfig
 from src.data_loading import CodingProblem
+from src.feedback import format_feedback
 
 PROMPT_STYLES = ["base", "cot", "react"]
+SYSTEM_PROMPT = "You are an expert Python programmer."
 
-SYSTEM_PROMPTS = {
-    "base": ("You are an expert Python programmer. Reply with ONLY the complete solution inside one "
-             "```python block and no explanation. Write a general solution that is correct for ALL valid "
-             "inputs, not only the shown examples."),
-    "cot": ("You are an expert Python programmer. Think step by step about the task and its edge cases, "
-            "then give the final complete solution inside one ```python block at the end of your reply. "
-            "Write a general solution that is correct for ALL valid inputs, not only the shown examples."),
-    "react": ("You are an expert Python programmer working in a Thought/Action loop. Reply in this format:\n"
-              "Thought: <short reasoning about the task or about the latest observation>\n"
-              "Action:\n```python\n<complete, self-contained solution>\n```\n"
-              "Write a general solution that is correct for ALL valid inputs, not only the shown examples."),
+REPLY_FORMATS = {
+    "base": "Reply with one ```python code block containing the complete code, and nothing else.",
+    "cot": ("Think step by step, then end your reply with one ```python code block "
+            "containing the complete code."),
+    "react": ("Reply in exactly this format:\nThought: <your reasoning>\n"
+              "```python\n<the complete code>\n```"),
 }
-
-CLOSING_INSTRUCTIONS = {
-    "base": "Output the corrected full solution.",
-    "cot": "Think step by step about what is wrong, then output the corrected full solution.",
-    "react": "Write your next Thought about what is wrong, then output the corrected full solution as the Action.",
-}
+FEEDBACK_LABELS = {"base": "Test results", "cot": "Test results", "react": "Observation"}
 
 
-def format_problem_statement(problem: CodingProblem) -> str:
-    """Render the task description, function name and the visible tests.
+def problem_text(problem: CodingProblem) -> str:
+    """Task description plus the visible tests written as assert lines.
 
-    Input:  problem (CodingProblem).
-    Output: str - text block placed at the top of every prompt.
+    Input:  problem (CodingProblem). Output: str.
     """
-    visible_tests_text = "\n".join(problem.visible_tests)
-    return (f"Task: {problem.description}\n"
-            f"Implement the function `{problem.function_name}`.\n"
-            f"It must satisfy these example tests:\n{visible_tests_text}")
+    return (problem.description + "\n\nYour code should pass these tests:\n```python\n"
+            + "\n".join(problem.visible_tests) + "\n```")
 
 
-def build_initial_prompt(problem: CodingProblem, prompt_style: str) -> List[Dict[str, str]]:
-    """Chat messages for first-attempt (single-shot / best-of-N) generation.
+def initial_messages(problem: CodingProblem, prompt_style: str) -> List[Dict[str, str]]:
+    """Chat messages of the first attempt (single-shot / best-of-N).
 
-    Input:  problem (CodingProblem), prompt_style (str) - 'base' | 'cot' | 'react'.
-    Output: List[dict] chat messages.
+    Input:  problem (CodingProblem), prompt_style (str).
+    Output: List[dict] chat messages (system + user).
     """
-    return [{"role": "system", "content": SYSTEM_PROMPTS[prompt_style]},
-            {"role": "user", "content": format_problem_statement(problem)}]
+    task_instruction = (f"\n\nWrite the Python function `{problem.function_name}`. "
+                        f"Include any imports it needs and do not include test code. "
+                        f"{REPLY_FORMATS[prompt_style]}")
+    return [{"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": problem_text(problem) + task_instruction}]
 
 
-def build_reflection_prompt(problem: CodingProblem, previous_code: str,
-                            prompt_style: str) -> List[Dict[str, str]]:
-    """Chat messages asking the model to self-review WITHOUT any execution feedback.
+def observation_message(feedback_text: str, prompt_style: str) -> str:
+    """User message that reports test feedback and asks for a fix.
 
-    Input:  problem (CodingProblem), previous_code (str), prompt_style (str).
-    Output: List[dict] chat messages.
+    Input:  feedback_text (str), prompt_style (str). Output: str.
     """
-    user_message = (f"{format_problem_statement(problem)}\n\nHere is your previous solution:\n"
-                    f"```python\n{previous_code}\n```\n"
-                    "Carefully re-read the task and review the solution for bugs or missed edge cases. "
-                    "Then output the improved (or unchanged, if already correct) full solution.")
-    return [{"role": "system", "content": SYSTEM_PROMPTS[prompt_style]},
-            {"role": "user", "content": user_message}]
+    label = FEEDBACK_LABELS[prompt_style]
+    request = ("Think about what went wrong, then fix the code. " if prompt_style != "base"
+               else "Fix the code. ")
+    return (f"{label}: I ran your code on the tests.\n{feedback_text}\n\n"
+            f"{request}{REPLY_FORMATS[prompt_style]}")
 
 
-def build_repair_prompt(problem: CodingProblem, previous_code: str, feedback_text: str,
-                        prompt_style: str) -> List[Dict[str, str]]:
-    """Chat messages asking the model to fix code given execution feedback.
+def reflection_message(prompt_style: str) -> str:
+    """User message asking for a self-review WITHOUT any test results.
 
-    Input:  problem (CodingProblem), previous_code (str), feedback_text (str) -
-            output of `feedback.build_feedback_text`, prompt_style (str).
-    Output: List[dict] chat messages.
+    Input:  prompt_style (str). Output: str.
     """
-    feedback_label = "Observation" if prompt_style == "react" else "Execution feedback"
-    user_message = (f"{format_problem_statement(problem)}\n\nYour previous solution:\n"
-                    f"```python\n{previous_code}\n```\n\n{feedback_label}:\n{feedback_text}\n\n"
-                    f"{CLOSING_INSTRUCTIONS[prompt_style]}")
-    return [{"role": "system", "content": SYSTEM_PROMPTS[prompt_style]},
-            {"role": "user", "content": user_message}]
+    reasoning = "" if prompt_style == "base" else "Reason step by step about whether it is correct. "
+    return ("Review your code above against the problem description and the tests, without running it. "
+            f"{reasoning}If you find a mistake, fix it; if you believe it is correct, return it unchanged. "
+            + REPLY_FORMATS[prompt_style])
 
 
-def extract_code_block(model_reply: str) -> str:
-    """Pull the last fenced Python block out of a model reply.
+def feedback_report_of(record: dict) -> dict:
+    """The report feedback is built from: the combined visible+hidden report for the
+    use_all_tests condition, otherwise the visible report.
 
-    Input:  model_reply (str) - raw model text.
-    Output: str - code inside the last ```python block (or any ``` block);
-            the whole reply if no fenced block exists.
+    Input:  record (dict) - one stored attempt. Output: report dict.
     """
-    python_blocks = re.findall(r"```python\s*\n(.*?)```", model_reply, re.DOTALL)
-    if python_blocks:
-        return python_blocks[-1].strip()
-    generic_blocks = re.findall(r"```\s*\n(.*?)```", model_reply, re.DOTALL)
-    if generic_blocks:
-        return generic_blocks[-1].strip()
-    return model_reply.strip()
+    return record.get("feedback_report") or record["visible_report"]
+
+
+def build_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
+               config: ExperimentConfig) -> List[Dict[str, str]]:
+    """Full conversation for the next round.
+
+    Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
+            history (List[dict]) - this problem's attempts so far, single-shot first,
+            level (str or None) - feedback level for repair, config (ExperimentConfig).
+    Output: List[dict] chat messages ending with the new user request.
+    """
+    messages = initial_messages(problem, config.prompt_style)
+    for attempt in history:
+        messages.append({"role": "assistant", "content": attempt["raw_output"]})
+        if method == "react":
+            feedback_text = format_feedback(feedback_report_of(attempt), level, config.max_feedback_tests)
+            messages.append({"role": "user", "content": observation_message(feedback_text, config.prompt_style)})
+        elif method == "reflection":
+            messages.append({"role": "user", "content": reflection_message(config.prompt_style)})
+        else:
+            raise ValueError(method)
+    return messages
