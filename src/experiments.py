@@ -14,7 +14,7 @@ from src.config import ExperimentConfig
 from src.data_loading import CodingProblem
 from src.feedback import compact_report, merge_reports
 from src.language_model import LocalCodeModel
-from src.prompts import build_chat, initial_messages
+from src.prompts import build_chat, feedback_text_for_attempt, initial_messages
 from src.records import ResultStore, chunks, make_record, results_name
 from src.sandbox import evaluate_batch
 
@@ -31,16 +31,16 @@ def run_single_shot(model: LocalCodeModel, problems: List[CodingProblem], store:
     todo = [problem for problem in problems if (problem.task_id, 0, 0, None) not in finished]
     print(f"single-shot: {len(problems) - len(todo)} done, {len(todo)} to run", flush=True)
     for chunk in chunks(todo, chunk_size):
-        generations = model.generate([initial_messages(problem, config.prompt_style) for problem in chunk],
-                                     n=1, temperature=0.0, desc="single-shot")
+        prompts = [initial_messages(problem, config.prompt_style) for problem in chunk]
+        generations = model.generate(prompts, n=1, temperature=0.0, desc="single-shot")
         parsed = [split_thought_and_code(generation[0].text) for generation in generations]
         codes = [sanitize_code(code) for _, code in parsed]
         evaluations = evaluate_batch(list(zip(codes, chunk)), config)
         store.append("single_shot", [
-            make_record(config, "single_shot", problem, generation[0], code, evaluation, thought=thought,
-                        gen_settings=settings)
-            for problem, generation, (thought, _), code, evaluation
-            in zip(chunk, generations, parsed, codes, evaluations)])
+            make_record(config, "single_shot", problem, generation[0], code, evaluation, prompt_messages,
+                        thought=thought, gen_settings=settings)
+            for problem, generation, (thought, _), code, evaluation, prompt_messages
+            in zip(chunk, generations, parsed, codes, evaluations, prompts)])
 
 
 def attach_merged_feedback(record: dict, evaluation: Dict[str, dict], config: ExperimentConfig) -> None:
@@ -115,10 +115,15 @@ def run_iterative(model: LocalCodeModel, method: str, problems: List[CodingProbl
             evaluations = evaluate_batch(list(zip(codes, [by_id[task_id] for task_id in chunk])), config,
                                          hidden_detail=use_all_tests)
             new_records = []
-            for task_id, generation, (thought, _), code, evaluation in zip(chunk, generations, parsed, codes, evaluations):
-                record = make_record(config, method, by_id[task_id], generation[0], code, evaluation,
+            for task_id, chat, generation, (thought, _), code, evaluation in zip(
+                    chunk, chats, generations, parsed, codes, evaluations):
+                # the feedback the model saw is computed from the previous attempt (histories is updated below)
+                feedback_shown = (feedback_text_for_attempt(histories[task_id][-1], level, config)
+                                  if method == "react" else None)
+                record = make_record(config, method, by_id[task_id], generation[0], code, evaluation, chat,
                                      round_index=round_index, feedback_level=level, thought=thought,
-                                     gen_settings=settings, uses_hidden_feedback=use_all_tests)
+                                     gen_settings=settings, uses_hidden_feedback=use_all_tests,
+                                     feedback_shown=feedback_shown)
                 if use_all_tests:
                     attach_merged_feedback(record, evaluation, config)
                 new_records.append(record)
@@ -145,7 +150,8 @@ def run_best_of_n(model: LocalCodeModel, problems: List[CodingProblem], store: R
     todo = [problem for problem in problems if already_done[problem.task_id] < config.bon_n]
     print(f"best-of-N: {len(problems) - len(todo)} problems done, {len(todo)} to run (N = {config.bon_n})", flush=True)
     for chunk_index, chunk in enumerate(chunks(todo, chunk_size)):
-        generations = model.generate([initial_messages(problem, config.prompt_style) for problem in chunk],
+        prompts_by_task = {problem.task_id: initial_messages(problem, config.prompt_style) for problem in chunk}
+        generations = model.generate([prompts_by_task[problem.task_id] for problem in chunk],
                                      n=config.bon_n, temperature=config.bon_temperature, top_p=config.bon_top_p,
                                      seed=config.seed + 1000 + 100000 * store.shard_index + chunk_index,
                                      batch_size=config.bon_batch_size, desc="best-of-N")
@@ -156,7 +162,8 @@ def run_best_of_n(model: LocalCodeModel, problems: List[CodingProblem], store: R
         codes = [sanitize_code(code) for _, code in parsed]
         evaluations = evaluate_batch([(code, problem) for code, (problem, _, _) in zip(codes, items)], config)
         store.append("best_of_n", [
-            make_record(config, "best_of_n", problem, generation, code, evaluation, sample=sample_index,
+            make_record(config, "best_of_n", problem, generation, code, evaluation,
+                        prompts_by_task[problem.task_id], sample=sample_index,
                         thought=thought, gen_settings=settings)
             for (problem, sample_index, generation), (thought, _), code, evaluation
             in zip(items, parsed, codes, evaluations)])

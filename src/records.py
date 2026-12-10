@@ -1,8 +1,15 @@
 """One JSON line per attempt, stored per shard: results/<style>/<split>/<name>_shard<N>.jsonl.
 An interrupted run resumes because finished attempts are found by (task, sample, round, level).
 
+Also written once per launch: results/<style>/<split>/run_metadata_shard<N>.jsonl (config, CLI
+arguments, SLURM ids, package versions, git commit), so every result file can be traced to its settings.
+
 Record fields:
   prompt_style, split, method, task_id, sample, round, feedback_level, uses_hidden_feedback
+  model_name                                              (which model produced the attempt)
+  prompt_messages                                         (the EXACT chat sent to the model: system +
+                                                           user/assistant turns, ending with the new user message)
+  feedback_shown                                          (repair only: the feedback text in that last message)
   prompt_tokens, completion_tokens, gen_seconds           (cost)
   raw_output, thought, code                               (what the model wrote)
   visible_pass/total/all_pass/status/report               (visible tests; the report builds feedback)
@@ -10,9 +17,14 @@ Record fields:
   standard_all_pass                                       (visible AND hidden: EvalPlus-style verdict)
   feedback_report, feedback_all_pass                      (use_all_tests only)
   gen_settings, timestamp"""
+import dataclasses
 import glob
 import json
+import os
+import socket
+import subprocess
 import time
+from importlib import metadata
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
@@ -62,6 +74,54 @@ class ResultStore:
         """Attempts already stored. Input: name (str). Output: set of record keys."""
         return {record_key(record) for record in self.load(name)}
 
+    def save_run_metadata(self, config: ExperimentConfig, command_line_arguments: Dict[str, Any],
+                          num_shards: int) -> Path:
+        """Append one line describing this launch to run_metadata_shard<N>.jsonl (a resumed run
+        adds a second line, so the history of launches is kept).
+
+        Input:  config (ExperimentConfig), command_line_arguments (dict, e.g. vars(args)),
+                num_shards (int). Output: Path of the metadata file.
+        """
+        file_path = self.results_directory / f"run_metadata_shard{self.shard_index}.jsonl"
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        run_metadata = {
+            "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "shard_index": self.shard_index, "num_shards": num_shards,
+            "config": dataclasses.asdict(config),
+            "command_line_arguments": command_line_arguments,
+            "hostname": socket.gethostname(),
+            "slurm": {name: os.environ.get(name) for name in
+                      ("SLURM_JOB_ID", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID", "SLURM_JOB_NODELIST")},
+            "package_versions": installed_package_versions(("torch", "transformers", "evalplus")),
+            "git_commit": current_git_commit(),
+        }
+        with open(file_path, "a") as output_file:
+            output_file.write(json.dumps(run_metadata, default=str) + "\n")
+        return file_path
+
+
+def installed_package_versions(package_names) -> Dict[str, Optional[str]]:
+    """Versions of installed packages. Input: package_names (iterable of str).
+    Output: dict name -> version string (None if the package is not installed)."""
+    versions = {}
+    for package_name in package_names:
+        try:
+            versions[package_name] = metadata.version(package_name)
+        except metadata.PackageNotFoundError:
+            versions[package_name] = None
+    return versions
+
+
+def current_git_commit() -> Optional[str]:
+    """Commit hash of the code that is running. Input: none.
+    Output: str, or None if this is not a git checkout or git is unavailable."""
+    try:
+        completed = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5,
+                                   cwd=Path(__file__).resolve().parent)
+        return completed.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
 
 def load_all_shards(results_directory: Path, name: str) -> List[dict]:
     """Read a result set from every shard (used by the analysis).
@@ -76,15 +136,18 @@ def load_all_shards(results_directory: Path, name: str) -> List[dict]:
 
 
 def make_record(config: ExperimentConfig, method: str, problem: CodingProblem, generation: Any,
-                code: str, evaluation: Dict[str, dict], round_index: int = 0, sample: int = 0,
-                feedback_level: Optional[str] = None, thought: Optional[str] = None,
-                gen_settings: Optional[dict] = None, uses_hidden_feedback: bool = False) -> dict:
+                code: str, evaluation: Dict[str, dict], prompt_messages: List[Dict[str, str]],
+                round_index: int = 0, sample: int = 0, feedback_level: Optional[str] = None,
+                thought: Optional[str] = None, gen_settings: Optional[dict] = None,
+                uses_hidden_feedback: bool = False, feedback_shown: Optional[str] = None) -> dict:
     """Build the stored record of one attempt.
 
     Input:  config, method (str), problem, generation (Generation object), code (str) - sanitized code,
-            evaluation ({"visible": report, "hidden": report}), round_index (int), sample (int),
-            feedback_level (str or None), thought (str or None), gen_settings (dict),
-            uses_hidden_feedback (bool).
+            evaluation ({"visible": report, "hidden": report}),
+            prompt_messages (List[dict]) - the exact chat that was sent to the model,
+            round_index (int), sample (int), feedback_level (str or None), thought (str or None),
+            gen_settings (dict), uses_hidden_feedback (bool),
+            feedback_shown (str or None) - the feedback text the model saw (repair rounds only).
     Output: dict (see module docstring).
     """
     visible, hidden = evaluation["visible"], evaluation["hidden"]
@@ -92,6 +155,7 @@ def make_record(config: ExperimentConfig, method: str, problem: CodingProblem, g
         "prompt_style": config.prompt_style, "split": config.split, "method": method,
         "task_id": problem.task_id, "sample": sample, "round": round_index,
         "feedback_level": feedback_level, "uses_hidden_feedback": uses_hidden_feedback,
+        "model_name": config.model_name, "prompt_messages": prompt_messages, "feedback_shown": feedback_shown,
         "prompt_tokens": generation.prompt_tokens, "completion_tokens": generation.completion_tokens,
         "gen_seconds": round(generation.seconds, 3),
         "raw_output": generation.text, "thought": thought, "code": code,

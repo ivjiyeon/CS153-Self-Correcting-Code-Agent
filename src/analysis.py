@@ -265,18 +265,19 @@ def plot_by_round(view: ResultsView, max_rounds: int, metric: str, title: str, y
     Output: PNG file.
     """
     figure, axis = plt.subplots(figsize=(7.5, 4.8))
+    rounds = list(range(max_rounds + 1))
     for label, method, level in ITERATIVE_SPECS:
         if not view.has(method, level):
             continue
-        rounds = list(range(max_rounds + 1))
         values = []
         for round_limit in rounds:
             answers = view.answers_after_round(method, level, round_limit)
             values.append(answers["hidden_all_pass"].mean() if metric == "hidden"
                           else (answers["visible_all_pass"] & ~answers["hidden_all_pass"]).mean())
         axis.plot(rounds, values, color=METHOD_COLORS[label], linewidth=2, marker="o", label=label)
+    axis.set_xticks(rounds, ["BASE" if round_index == 0 else str(round_index) for round_index in rounds])
     axis.set_title(title, loc="left")
-    axis.set_xlabel("round (0 = single shot)")
+    axis.set_xlabel("attempt (BASE = single shot)")
     axis.set_ylabel(y_label)
     axis.grid(True, color="#e6e5e1")
     axis.legend(fontsize=8, frameon=False)

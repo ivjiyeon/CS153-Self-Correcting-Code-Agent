@@ -16,7 +16,7 @@ class ExperimentConfig:
     """Everything that can be changed for a run."""
     # --- model, data, output ---
     model_name: str = "Qwen/Qwen2.5-Coder-3B-Instruct"
-    prompt_style: str = "react"            # 'base' | 'cot' | 'react'
+    prompt_style: str = "base"             # 'base' | 'style1' | 'style2' (base unless chosen)
     split: str = "dev"                     # 'dev' (90%) | 'eval' (held-out 10%)
     data_directory: str = "data"
     results_root: str = "results"

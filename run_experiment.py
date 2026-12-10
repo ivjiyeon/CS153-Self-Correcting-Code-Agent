@@ -1,10 +1,11 @@
-"""Run all methods on a shard of one split for one prompt style. Results go to
-results/<prompt_style>/<split>/ (base, cot or react).
+"""Run all methods on a shard of one split for ONE prompt style (default: base). Results go to
+results/<prompt_style>/<split>/ (base, style1 or style2). Other styles run only when requested.
 
 Examples:
-    python run_experiment.py --prompt_style react --split dev --num_problems 10      # pilot
-    python run_experiment.py --prompt_style react --split dev --shard_index 0 --num_shards 4
-    python run_experiment.py --prompt_style react --split eval --use_all_tests
+    python run_experiment.py --num_problems 10                                        # pilot, base style
+    python run_experiment.py --prompt_style style1 --split dev --num_problems 10      # pilot, style1
+    python run_experiment.py --split dev --shard_index 0 --num_shards 4               # base, one shard
+    python run_experiment.py --prompt_style style2 --split eval --use_all_tests
 """
 import argparse
 
@@ -13,7 +14,7 @@ from src.data_loading import SPLIT_NAMES, load_problems
 from src.experiments import run_best_of_n, run_iterative, run_single_shot
 from src.feedback import FEEDBACK_LEVELS
 from src.language_model import LocalCodeModel
-from src.prompts import PROMPT_STYLES
+from src.prompts import PROMPT_STYLES, format_chat, initial_messages
 from src.records import ResultStore
 
 
@@ -22,7 +23,8 @@ def parse_arguments() -> argparse.Namespace:
     default = ExperimentConfig()
     parser = argparse.ArgumentParser()
     parser.add_argument("--model_name", default=default.model_name)
-    parser.add_argument("--prompt_style", default=default.prompt_style, choices=PROMPT_STYLES)
+    parser.add_argument("--prompt_style", default=default.prompt_style, choices=PROMPT_STYLES,
+                        help="prompt style to run (default: base; style1 / style2 only when requested)")
     parser.add_argument("--split", default=default.split, choices=SPLIT_NAMES,
                         help="dev = 90%% of problems for development/main runs; eval = held-out 10%%")
     parser.add_argument("--use_all_tests", action="store_true",
@@ -57,6 +59,11 @@ def main() -> None:
                              arguments.num_shards, config.data_directory)
     print(f"style={config.prompt_style} split={config.split} shard {arguments.shard_index}/"
           f"{arguments.num_shards}: {len(problems)} problems | test workers: {config.n_workers}", flush=True)
+    metadata_path = store.save_run_metadata(config, vars(arguments), arguments.num_shards)
+    print(f"run settings saved to {metadata_path}", flush=True)
+    if problems:   # show the BASE prompt of the first problem in the job log
+        print("--- sample BASE prompt (first problem of this shard) ---\n"
+              + format_chat(initial_messages(problems[0], config.prompt_style)) + "\n" + "-" * 55, flush=True)
 
     model = LocalCodeModel(config.model_name, config.max_new_tokens, config.batch_size)
     run_single_shot(model, problems, store, config)
