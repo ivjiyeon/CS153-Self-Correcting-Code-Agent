@@ -11,11 +11,14 @@ Every method starts from the same round-0 prompt. In reflection and repair round
 are shown to the model in one of three HISTORY modes (config.history_mode; the method prompt, i.e.
 the review request or the test feedback plus 'Fix the code', is worded the same in all of them):
 
-  latest (default)  system + initial prompt + LATEST attempt (as the assistant's reply) + method prompt
-  full_history      system + initial prompt + every attempt (assistant reply) each followed by its method
-                    prompt - the full multi-turn conversation                       (--full-history)
+  latest (default)  system + ONE user message: initial prompt, 'Latest Code' (for repair followed by its
+                    test feedback), method prompt
   flat_history      system + ONE user message: initial prompt, 'Previous Code 1..n' (for repair each
                     followed by the test feedback on that code), method prompt        (--flat-history)
+  full_history      system + initial prompt + every attempt as an ASSISTANT turn, each followed by its
+                    method prompt - the full multi-turn conversation                   (--full-history)
+
+latest and flat_history are the same single-message format; latest just shows only the newest attempt.
 
 Print sample prompts (no GPU or data needed; the sample shows the prompt of round 2, i.e. 2 earlier attempts):
     python -m src.prompts                              # base style, latest history
@@ -149,7 +152,7 @@ def build_chat_turns(method: str, problem: CodingProblem, attempts: List[dict], 
                      config: ExperimentConfig) -> List[Dict[str, str]]:
     """Multi-turn conversation: system, initial prompt, then for each given attempt the model's reply
     followed by the method prompt (review request, or test feedback + 'Fix the code').
-    Used for history 'full_history' (all attempts) and 'latest' (the last attempt only).
+    Used for history 'full_history' only.
 
     Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
             attempts (List[dict]) - the stored attempts to show, oldest first,
@@ -169,24 +172,28 @@ def build_chat_turns(method: str, problem: CodingProblem, attempts: List[dict], 
     return messages
 
 
-def build_flat_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
-                    config: ExperimentConfig) -> List[Dict[str, str]]:
-    """history 'flat_history': system message + ONE user message holding the initial prompt, every
-    earlier attempt as 'Previous Code k' (for repair followed by the test feedback on that code) and
-    the method prompt. The code shown is the code that was actually tested (extracted from the reply).
+def build_single_message_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
+                              config: ExperimentConfig, latest_only: bool) -> List[Dict[str, str]]:
+    """System message + ONE user message holding the initial prompt, the earlier code and the method
+    prompt. flat_history (latest_only=False) lists every earlier attempt as 'Previous Code k'; latest
+    (latest_only=True) lists only the newest one as 'Latest Code'. For repair each code is followed by
+    the test feedback on that code. The code shown is the code that was actually tested.
 
     Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
             history (List[dict]) - all attempts so far, oldest first,
-            level (str or None) - feedback level for repair, config (ExperimentConfig).
+            level (str or None) - feedback level for repair, config (ExperimentConfig),
+            latest_only (bool) - show only the newest attempt.
     Output: List[dict] - [system message, user message].
     """
     system_message, first_user_message = initial_messages(problem, config.prompt_style)
     sections = [first_user_message["content"]]
-    for attempt_number, attempt in enumerate(history, start=1):
-        section = f"Previous Code {attempt_number}:\n```python\n{attempt['code'].strip()}\n```"
+    first_number = len(history) if latest_only else 1
+    for attempt_number, attempt in enumerate(history[-1:] if latest_only else history, start=first_number):
+        code_label = "Latest Code" if latest_only else f"Previous Code {attempt_number}"
+        section = f"{code_label}:\n```python\n{attempt['code'].strip()}\n```"
         if method == "react":
             feedback_text = feedback_text_for_attempt(attempt, level, config)
-            section += f"\n{FEEDBACK_LABELS[config.prompt_style]} for Previous Code {attempt_number}:\n{feedback_text}"
+            section += f"\n{FEEDBACK_LABELS[config.prompt_style]} for {code_label}:\n{feedback_text}"
         elif method != "reflection":
             raise ValueError(method)
         sections.append(section)
@@ -205,11 +212,11 @@ def build_chat(method: str, problem: CodingProblem, history: List[dict], level: 
     Output: List[dict] chat messages ending with the new user request.
     """
     if config.history_mode == "latest":
-        return build_chat_turns(method, problem, history[-1:], level, config)
+        return build_single_message_chat(method, problem, history, level, config, latest_only=True)
+    if config.history_mode == "flat_history":
+        return build_single_message_chat(method, problem, history, level, config, latest_only=False)
     if config.history_mode == "full_history":
         return build_chat_turns(method, problem, history, level, config)
-    if config.history_mode == "flat_history":
-        return build_flat_chat(method, problem, history, level, config)
     raise ValueError(f"Unknown history_mode {config.history_mode!r}; choose from {HISTORY_MODES}")
 
 

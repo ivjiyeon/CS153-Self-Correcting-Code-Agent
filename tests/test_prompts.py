@@ -57,10 +57,15 @@ def test_history_flags():
 
 
 @pytest.mark.parametrize("method", ["reflection", "react"])
-def test_latest_shows_only_the_latest_attempt(method):
+def test_latest_is_one_user_message_with_only_the_latest_code(method):
     chat = make_chat(method, "base", "latest", attempts=3)
-    assert [message["role"] for message in chat] == ["system", "user", "assistant", "user"]
-    assert "a * b" in chat[2]["content"] and "max(a, b)" not in str(chat) and "a + b" not in str(chat)
+    assert [message["role"] for message in chat] == ["system", "user"]      # no assistant turn
+    content = chat[1]["content"]
+    assert content.startswith(initial_messages(PROBLEM, "base")[1]["content"])
+    assert "Latest Code:" in content and "a * b" in content
+    assert "Previous Code" not in content and "max(a, b)" not in content and "a + b" not in content
+    if method == "react":
+        assert "Test results for Latest Code:" in content
 
 
 @pytest.mark.parametrize("method", ["reflection", "react"])
@@ -93,12 +98,22 @@ def test_method_prompt_is_worded_the_same_in_every_mode(mode, style):
 
 def test_observation_label_only_for_style2():
     for style in PROMPT_STYLES:
-        content = make_chat("react", style, "latest", 1)[-1]["content"]
-        assert content.startswith("Observation:" if style == "style2" else "Test results:")
+        label = "Observation" if style == "style2" else "Test results"
+        assert make_chat("react", style, "full_history", 1)[-1]["content"].startswith(f"{label}:")
+        assert f"{label} for Latest Code:" in make_chat("react", style, "latest", 1)[-1]["content"]
+        assert f"{label} for Previous Code 1:" in make_chat("react", style, "flat_history", 1)[-1]["content"]
 
 
-def test_first_attempt_prompt_is_the_same_in_latest_and_full_history_when_one_attempt():
-    assert make_chat("react", "style1", "latest", 1) == make_chat("react", "style1", "full_history", 1)
+def test_only_full_history_has_assistant_turns():
+    for mode in HISTORY_MODES:
+        roles = {message["role"] for message in make_chat("reflection", "base", mode, 2)}
+        assert ("assistant" in roles) == (mode == "full_history")
+
+
+def test_latest_equals_flat_history_when_there_is_one_attempt():
+    latest = make_chat("react", "style1", "latest", 1)
+    flat = make_chat("react", "style1", "flat_history", 1)
+    assert flat[1]["content"].replace("Previous Code 1", "Latest Code") == latest[1]["content"]
 
 
 def test_sample_prompt_printout_covers_all_methods_and_levels():

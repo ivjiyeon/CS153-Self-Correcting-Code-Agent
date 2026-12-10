@@ -3,10 +3,10 @@
 history modes run only when requested.
 
 History modes (how earlier attempts are shown in reflection / repair rounds):
-    (default)       latest:       system + initial prompt + latest attempt + method prompt     -> results/latest
-    --full-history  full_history: the full multi-turn conversation                            -> results/full_history
+    (default)       latest:       one user message: initial prompt + Latest Code + method prompt  -> results/latest
     --flat-history  flat_history: one user message: initial prompt + Previous Code 1..n + method prompt
-                                                                                              -> results/flat_history
+                                                                                                  -> results/flat_history
+    --full-history  full_history: the full multi-turn conversation (assistant turns)              -> results/full_history
 
 Examples:
     python run_experiment.py --num_problems 10                          # pilot: base style, latest history

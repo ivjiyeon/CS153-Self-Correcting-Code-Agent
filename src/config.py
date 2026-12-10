@@ -8,9 +8,9 @@ from typing import List
 
 # How earlier attempts are shown to the model in reflection / repair rounds (results of each mode
 # go to their own folder: results/<history_mode>/<prompt_style>/<split>/):
-#   latest       - system prompt + initial prompt + LATEST attempt + method prompt        (default)
-#   full_history - the full multi-turn conversation: every attempt and every method prompt (--full-history)
+#   latest       - ONE user message: initial prompt + Latest Code + method prompt           (default)
 #   flat_history - ONE user message: initial prompt + Previous Code 1..n + method prompt  (--flat-history)
+#   full_history - the full multi-turn conversation: every attempt as an assistant turn   (--full-history)
 HISTORY_MODES = ["latest", "full_history", "flat_history"]
 DEFAULT_HISTORY_MODE = "latest"
 
@@ -26,7 +26,7 @@ def add_history_arguments(parser: argparse.ArgumentParser, allow_all: bool = Fal
                        help="full_history: show the whole conversation (all attempts and method prompts)")
     group.add_argument("--flat-history", action="store_true",
                        help="flat_history: one user message with the initial prompt, Previous Code 1..n "
-                            "and the method prompt")
+                            "and the method prompt (default without a flag: latest = same format, newest code only)")
     if allow_all:
         group.add_argument("--all-histories", action="store_true", help="every history mode")
     # with none of these flags the default is 'latest': only the latest attempt is shown

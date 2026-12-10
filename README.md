@@ -36,12 +36,12 @@ How earlier attempts are shown to the model. The method prompt (the review reque
 
 | option | flag | what the model sees | results folder |
 |---|---|---|---|
-| `latest` (default) | none | system + initial prompt + **latest** attempt (assistant turn) + method prompt | `results/latest` |
-| `full_history` | `--full-history` | the full conversation: every attempt (assistant turn) each followed by its method prompt | `results/full_history` |
+| `latest` (default) | none | system + **one** user message: initial prompt + `Latest Code` (repair: followed by its test feedback) + method prompt | `results/latest` |
 | `flat_history` | `--flat-history` | system + **one** user message: initial prompt + `Previous Code 1..n` (repair: each followed by the test feedback on that code) + method prompt | `results/flat_history` |
+| `full_history` | `--full-history` | the full multi-turn conversation: every attempt as an **assistant turn**, each followed by its method prompt | `results/full_history` |
 
-`latest` and `full_history` show the model's raw reply as the assistant turn; `flat_history` shows the extracted
-code that was actually tested. Round 0 (single-shot, best-of-N) is the same in all options but is stored in each
+`latest` and `flat_history` are the same single-message format (`latest` shows only the newest code) and show the
+extracted code that was actually tested; only `full_history` uses assistant turns and shows the model's raw reply. Round 0 (single-shot, best-of-N) is the same in all options but is stored in each
 option's own folder, so the three folders are independent and can be analysed or deleted separately.
 
 ## Run
