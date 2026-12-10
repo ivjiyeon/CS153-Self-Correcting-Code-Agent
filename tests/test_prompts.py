@@ -41,8 +41,9 @@ def test_each_style_keeps_its_original_text():
 def test_default_history_is_latest_and_results_go_to_their_own_folder():
     assert DEFAULT_HISTORY_MODE == "latest" and ExperimentConfig().history_mode == "latest"
     for mode in HISTORY_MODES:
-        directory = ExperimentConfig(history_mode=mode, prompt_style="style1", split="dev").results_directory
-        assert directory.parts[-4:] == ("results", mode, "style1", "dev")
+        config = ExperimentConfig(history_mode=mode, prompt_style="style1", split="dev",
+                                  model_name="Qwen/Qwen2.5-7B-Instruct")
+        assert config.results_directory.parts[-5:] == ("results", "Qwen2.5-7B-Instruct", mode, "style1", "dev")
 
 
 def test_history_flags():

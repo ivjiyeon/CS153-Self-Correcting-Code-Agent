@@ -1,6 +1,7 @@
 """One configuration object shared by every module (replaces the notebook's global CFG)."""
 import argparse
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List
@@ -13,6 +14,39 @@ from typing import List
 #   full_history - the full multi-turn conversation: every attempt as an assistant turn   (--full-history)
 HISTORY_MODES = ["latest", "full_history", "flat_history"]
 DEFAULT_HISTORY_MODE = "latest"
+
+
+def model_identity(model_name: str) -> str:
+    """Name that identifies a model whether it is given as a Hugging Face id, a local folder or a path
+    into the Hugging Face cache (.../models--Qwen--Qwen2.5-7B-Instruct/snapshots/<hash>).
+
+    Input:  model_name (str). Output: str, e.g. 'Qwen/Qwen2.5-7B-Instruct'.
+    """
+    cached = re.search(r"models--([^/\\]+)--([^/\\]+)", model_name)
+    return f"{cached.group(1)}/{cached.group(2)}" if cached else model_name.rstrip("/\\")
+
+
+def model_slug(model_name: str) -> str:
+    """Folder name of a model: the last part of its identity. The results of a model live in
+    results/<slug>/... and its analysis in analysis/<slug>/...; its files are downloaded to models/<slug>/.
+
+    Input:  model_name (str) - a Hugging Face id, a local path, or a slug itself.
+    Output: str, e.g. 'Qwen2.5-7B-Instruct' for 'Qwen/Qwen2.5-7B-Instruct' or 'models/Qwen2.5-7B-Instruct'.
+    """
+    return model_identity(model_name).replace("\\", "/").split("/")[-1] or "model"
+
+
+def resolve_model_path(model_name: str, models_directory: str) -> str:
+    """Where to load a model from: an existing local folder as given; otherwise the copy that
+    download_assets.py put in models/<slug>/ if it exists; otherwise the name unchanged (a Hugging
+    Face id, loaded from the Hugging Face cache or the internet).
+
+    Input:  model_name (str), models_directory (str). Output: str (a local folder, or the id).
+    """
+    if os.path.isdir(model_name):
+        return model_name
+    downloaded_copy = Path(models_directory) / model_slug(model_name)
+    return str(downloaded_copy) if downloaded_copy.is_dir() else model_name
 
 
 def add_history_arguments(parser: argparse.ArgumentParser, allow_all: bool = False) -> None:
@@ -61,7 +95,8 @@ class ExperimentConfig:
     prompt_style: str = "base"             # 'base' | 'style1' | 'style2' (base unless chosen)
     split: str = "dev"                     # 'dev' (90%) | 'eval' (held-out 10%)
     data_directory: str = "data"
-    results_root: str = "results"
+    models_directory: str = "models"       # download_assets.py saves models to models/<model>/
+    results_root: str = "results"          # results go to results/<model>/<history>/<style>/<split>/
     num_problems: int = 200
     seed: int = 0
 
@@ -90,5 +125,6 @@ class ExperimentConfig:
 
     @property
     def results_directory(self) -> Path:
-        """results/<history_mode>/<prompt_style>/<split>. Output: Path."""
-        return Path(self.results_root) / self.history_mode / self.prompt_style / self.split
+        """results/<model>/<history_mode>/<prompt_style>/<split>. Output: Path."""
+        return (Path(self.results_root) / model_slug(self.model_name) / self.history_mode
+                / self.prompt_style / self.split)

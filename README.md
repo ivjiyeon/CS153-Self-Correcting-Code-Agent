@@ -36,55 +36,61 @@ How earlier attempts are shown to the model. The method prompt (the review reque
 
 | option | flag | what the model sees | results folder |
 |---|---|---|---|
-| `latest` (default) | none | system + **one** user message: initial prompt + `Latest Code` (repair: followed by its test feedback) + method prompt | `results/latest` |
-| `flat_history` | `--flat-history` | system + **one** user message: initial prompt + `Previous Code 1..n` (repair: each followed by the test feedback on that code) + method prompt | `results/flat_history` |
-| `full_history` | `--full-history` | the full multi-turn conversation: every attempt as an **assistant turn**, each followed by its method prompt | `results/full_history` |
+| `latest` (default) | none | system + **one** user message: initial prompt + `Latest Code` (repair: followed by its test feedback) + method prompt | `results/<model>/latest` |
+| `flat_history` | `--flat-history` | system + **one** user message: initial prompt + `Previous Code 1..n` (repair: each followed by the test feedback on that code) + method prompt | `results/<model>/flat_history` |
+| `full_history` | `--full-history` | the full multi-turn conversation: every attempt as an **assistant turn**, each followed by its method prompt | `results/<model>/full_history` |
 
 `latest` and `flat_history` are the same single-message format (`latest` shows only the newest code) and show the
 extracted code that was actually tested; only `full_history` uses assistant turns and shows the model's raw reply. Round 0 (single-shot, best-of-N) is the same in all options but is stored in each
-option's own folder, so the three folders are independent and can be analysed or deleted separately.
+option's own folder (under the model's folder), so the three folders are independent and can be analysed or deleted separately.
 
 ## Run
 ```bash
 pip install -r requirements.txt
-python download_assets.py                    # login node: model + MBPP+
+python download_assets.py                    # login node: model -> models/<model>/, and MBPP+
 python prepare_data.py
 python -m src.data_loading --split dev       # sanity: canonical passes, stub fails
 # pilot (10 problems, separate folder so it never mixes with the real run):
-python run_experiment.py --num_problems 10 --results_root results_pilot            # base style
+python run_experiment.py --num_problems 10 --results_root results_pilot            # base style (pilot, kept apart)
 python run_experiment.py --num_problems 10 --full-history --results_root results_pilot   # another history option
 mkdir -p logs results && sbatch run_experiment.sbatch              # base style x ALL 3 history options (array 0-2)
 HISTORIES_TO_RUN="latest" sbatch --array=0-0 run_experiment.sbatch  # only the default history
 PROMPT_STYLES_TO_RUN="base style1" sbatch --array=0-5 run_experiment.sbatch   # 2 styles x 3 histories
-python analyze_results.py --results_root results --split dev     # CPU only; default latest (--full-history / --flat-history)
+python analyze_results.py --split dev                  # CPU only; default latest (--full-history / --flat-history)
 python analyze_results.py --all-histories                        # all three + comparison against latest
 ```
 Run `SPLIT="eval"` once at the end as a confirmation on the untouched 10%.
 
-## Using a different model (e.g. Qwen2.5-7B)
+## Models, and using a different one (e.g. Qwen2.5-7B)
+Every model has its own folder name `<model>` (the last part of its id: `Qwen/Qwen2.5-7B-Instruct` becomes
+`Qwen2.5-7B-Instruct`; a Hugging Face id, a `models/` path and a cache path of the same model all give the same name):
+
+| what | where |
+|---|---|
+| downloaded model files | `models/<model>/` (created by `download_assets.py`; `--models_directory` changes the parent folder) |
+| results | `results/<model>/<history>/<style>/<split>/` |
+| analysis tables and plots | `analysis/<model>/` |
+
 The data from `prepare_data.py` does not depend on the model, so do not redo it.
 1. **Pick the model.** The setup uses `Qwen/Qwen2.5-3B-Instruct`; the like-for-like larger model is
    `Qwen/Qwen2.5-7B-Instruct`. (`Qwen/Qwen2.5-Coder-7B-Instruct` changes the size *and* the code specialisation at once.)
-2. **Download it on the login node** (internet needed; use the same cache folder as the existing model):
-   `HF_HOME=/path/to/shared/hf_cache python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset`
-   and copy the `Model folder:` path it prints.
-3. **Pilot on a GPU node** with its own results folder, and watch memory and time per problem:
-   `python run_experiment.py --model_name <model folder> --num_problems 10 --results_root results_qwen7b_pilot`
-4. **Full run**, again with its own results folder:
-   `MODEL_NAME=<model folder> RESULTS_ROOT=results_qwen7b sbatch run_experiment.sbatch`
-   If the GPU runs out of memory add `BATCH_SIZE=32 BON_BATCH_SIZE=80` (or lower); if jobs hit the time limit raise
-   `#SBATCH --time` or use `NUM_SHARDS` (with a matching `--array`).
-5. **Analyse** with a separate output folder, so the 3B tables are not overwritten:
-   `python analyze_results.py --results_root results_qwen7b --all-histories --output_dir analysis_qwen7b`
+2. **Download it on the login node** (internet needed): `python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset`
+   saves it in `models/Qwen2.5-7B-Instruct/`.
+3. **Pilot on a GPU node,** and watch memory and time per problem. The id is enough: the model is loaded from
+   `models/Qwen2.5-7B-Instruct/` when that folder exists, so the compute node needs no internet.
+   `python run_experiment.py --model_name Qwen/Qwen2.5-7B-Instruct --num_problems 10 --results_root results_pilot`
+4. **Full run:** `MODEL_NAME=Qwen/Qwen2.5-7B-Instruct sbatch run_experiment.sbatch`. If the GPU runs out of memory add
+   `BATCH_SIZE=32 BON_BATCH_SIZE=80` (or lower); if jobs hit the time limit raise `#SBATCH --time` or use `NUM_SHARDS`.
+5. **Analyse:** `python analyze_results.py --model_name Qwen/Qwen2.5-7B-Instruct --all-histories`
+   (without `--model_name` the model is detected, as long as `results/` holds only one).
 
-Never reuse a results folder for another model: results are resumed by problem id, so the new model would skip
-everything the old one finished. `run_experiment.py` refuses to start in a folder that holds another model's results
-(each record stores its `model_name`; a Hugging Face id and a cache path of the same model count as the same model).
+Results of different models can never mix, because each model writes into its own folder. As a safety net,
+`run_experiment.py` also refuses to continue in a folder whose records name a different model.
 Qwen3 models need extra care: their chat template switches on a thinking mode by default, which this code does not
 turn off yet.
 
 ## Results layout
-`results/<latest|full_history|flat_history>/<base|style1|style2>/<split>/<name>_shard<N>.jsonl`, one line per attempt. Names: `single_shot`,
+`results/<model>/<latest|full_history|flat_history>/<base|style1|style2>/<split>/<name>_shard<N>.jsonl`, one line per attempt. Names: `single_shot`,
 `reflection`, `best_of_n` (10 samples/problem), `react_<level>`, `react_use_all_tests`.
 Each line holds everything about the attempt:
 - **prompt**: `prompt_messages` (the exact chat sent to the model, as shaped by the history option) and, for repair
@@ -96,9 +102,12 @@ Each line holds everything about the attempt:
 `run_metadata_shard<N>.jsonl` (same folder) gets one line per launch: full config, command-line
 arguments, SLURM job ids, package versions and git commit. Hidden-test details (inputs/expected values) are
 deliberately not stored, only pass counts, except in the `use_all_tests` condition.
-Results written before this change have no `prompt_messages` and sit in `results/<style>/<split>`; they used the
-full conversation, so move them to `results/full_history/<style>/<split>` and rename old `cot` / `react` style
-folders to `style1` / `style2` (their `prompt_style` field still says the old name).
+Results written with the older layouts: run `python migrate_layout.py --dry_run`, then `python migrate_layout.py`.
+It moves `results/<history>/...` into `results/<model>/<history>/...` and the old `analysis/` files into
+`analysis/<model>/` (the model is read from the records; only old-layout items move, nothing is overwritten).
+Results from before histories existed (`results/<style>/<split>`, no `prompt_messages`) used the full conversation:
+move them to `results/<model>/full_history/<style>/<split>` by hand and rename old `cot` / `react` style folders to
+`style1` / `style2` (their `prompt_style` field still says the old name).
 
 ## Methods
 - All methods start from the same greedy single-shot attempt; multi-round methods show earlier attempts according to the history option above.

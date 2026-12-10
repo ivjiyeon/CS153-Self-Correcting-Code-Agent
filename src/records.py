@@ -19,7 +19,6 @@ Record fields:
   gen_settings, timestamp"""
 import dataclasses
 import glob
-import re
 import json
 import os
 import socket
@@ -29,7 +28,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-from src.config import ExperimentConfig
+from src.config import ExperimentConfig, model_identity
 from src.data_loading import CodingProblem
 
 
@@ -73,8 +72,8 @@ class ResultStore:
 
     def check_same_model(self, model_name: str) -> None:
         """Refuse to continue in a results folder that holds another model's results. Attempts are
-        resumed by problem / round only (the model is not part of the key), so reusing a folder for a
-        new model would skip every problem and mix the results of the two models.
+        resumed by problem / round only (the model is not part of the key). Every model has its own
+        folder results/<model>/..., so this only triggers if two different models share a folder name.
 
         Input:  model_name (str) - the model of this run. Output: None (raises RuntimeError on a mismatch;
                 files written before records stored model_name are ignored).
@@ -89,7 +88,7 @@ class ResultStore:
                 raise RuntimeError(
                     f"{file_path} holds results of model '{stored_model}', but this run uses '{model_name}'. "
                     f"Results are resumed by problem id, so they would be skipped or mixed. "
-                    f"Use a different --results_root for this model (e.g. results_{model_identity(model_name).split('/')[-1].lower()}).")
+                    f"Use a different --results_root for this model.")
 
     def done_keys(self, name: str) -> set:
         """Attempts already stored. Input: name (str). Output: set of record keys."""
@@ -119,16 +118,6 @@ class ResultStore:
         with open(file_path, "a") as output_file:
             output_file.write(json.dumps(run_metadata, default=str) + "\n")
         return file_path
-
-
-def model_identity(model_name: str) -> str:
-    """Name that identifies a model whether it is given as a Hugging Face id or as a path into the
-    Hugging Face cache (.../models--Qwen--Qwen2.5-7B-Instruct/snapshots/<hash>).
-
-    Input:  model_name (str). Output: str, e.g. 'Qwen/Qwen2.5-7B-Instruct'.
-    """
-    cached = re.search(r"models--([^/\\]+)--([^/\\]+)", model_name)
-    return f"{cached.group(1)}/{cached.group(2)}" if cached else model_name.rstrip("/\\")
 
 
 def installed_package_versions(package_names) -> Dict[str, Optional[str]]:

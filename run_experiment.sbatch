@@ -25,9 +25,10 @@
 #   PROMPT_STYLES_TO_RUN="base style1" sbatch --array=0-5 run_experiment.sbatch   # 2 styles x 3 histories
 #   NUM_SHARDS=4 sbatch --array=0-11 run_experiment.sbatch                # 3 histories x 4 shards
 #
-# Another model (download it first with `python download_assets.py --model_name <id>` on the login node;
-# ALWAYS give it its own results folder, results of different models must not share one):
-#   MODEL_NAME=/path/printed/by/download_assets RESULTS_ROOT=results_qwen7b sbatch run_experiment.sbatch
+# Another model: download it on the login node into models/<model>/, then give its id (found there automatically):
+#   python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset
+#   MODEL_NAME=Qwen/Qwen2.5-7B-Instruct sbatch run_experiment.sbatch
+# Results go to results/<model>/<history>/<style>/<split>/, so different models never share a folder.
 #
 # The array range must be 0-(styles x histories x shards - 1). Task t = ((style * histories + history)
 # * NUM_SHARDS + shard), so with the defaults: t=0 latest, t=1 full_history, t=2 flat_history.

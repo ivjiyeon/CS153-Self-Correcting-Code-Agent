@@ -3,7 +3,7 @@ from download_assets import download_model, verify_model_files
 
 
 def test_local_model_folder_is_used_without_downloading(tmp_path):
-    assert download_model(str(tmp_path), cache_directory=None) == str(tmp_path)
+    assert download_model(str(tmp_path), models_directory="models") == str(tmp_path)
 
 
 def test_incomplete_model_folder_is_reported(tmp_path):

@@ -1,6 +1,7 @@
 """Run all methods on a shard of one split for ONE prompt style (default: base) and ONE history mode
-(default: latest). Results go to results/<history_mode>/<prompt_style>/<split>/. Other styles and
-history modes run only when requested.
+(default: latest). Results go to results/<model>/<history_mode>/<prompt_style>/<split>/, where <model> is the
+model's folder name (e.g. Qwen2.5-7B-Instruct). Other styles and history modes run only when requested.
+The model is loaded from models/<model>/ if download_assets.py put it there, otherwise from --model_name.
 
 History modes (how earlier attempts are shown in reflection / repair rounds):
     (default)       latest:       one user message: initial prompt + Latest Code + method prompt  -> results/latest
@@ -18,7 +19,8 @@ Examples:
 """
 import argparse
 
-from src.config import ExperimentConfig, add_history_arguments, history_modes_from_arguments
+from src.config import (ExperimentConfig, add_history_arguments, history_modes_from_arguments,
+                        resolve_model_path)
 from src.data_loading import SPLIT_NAMES, load_problems
 from src.experiments import run_best_of_n, run_iterative, run_single_shot
 from src.feedback import FEEDBACK_LEVELS
@@ -31,7 +33,11 @@ def parse_arguments() -> argparse.Namespace:
     """Parse command-line options. Input: none (sys.argv). Output: argparse.Namespace."""
     default = ExperimentConfig()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model_name", default=default.model_name)
+    parser.add_argument("--model_name", default=default.model_name,
+                        help="Hugging Face id (e.g. Qwen/Qwen2.5-7B-Instruct) or a local folder; an id is "
+                             "loaded from models/<model>/ when that folder exists")
+    parser.add_argument("--models_directory", default=default.models_directory,
+                        help="where download_assets.py saves models (default: models)")
     parser.add_argument("--prompt_style", default=default.prompt_style, choices=PROMPT_STYLES,
                         help="prompt style to run (default: base; style1 / style2 only when requested)")
     parser.add_argument("--split", default=default.split, choices=SPLIT_NAMES,
@@ -61,7 +67,7 @@ def parse_arguments() -> argparse.Namespace:
 def main() -> None:
     """Run single-shot, self-reflection, best-of-N, ReAct at every feedback level (and optionally
     use_all_tests) for this shard. Input: CLI args.
-    Output: JSONL files in results/<history_mode>/<style>/<split>/."""
+    Output: JSONL files in results/<model>/<history_mode>/<style>/<split>/."""
     arguments = parse_arguments()
     config = ExperimentConfig(
         model_name=arguments.model_name, prompt_style=arguments.prompt_style, split=arguments.split,
@@ -83,7 +89,9 @@ def main() -> None:
         print("--- sample round-0 prompt (first problem of this shard) ---\n"
               + format_chat(initial_messages(problems[0], config.prompt_style)) + "\n" + "-" * 55, flush=True)
 
-    model = LocalCodeModel(config.model_name, config.max_new_tokens, config.batch_size)
+    model_path = resolve_model_path(config.model_name, arguments.models_directory)
+    print(f"loading model from {model_path}", flush=True)
+    model = LocalCodeModel(model_path, config.max_new_tokens, config.batch_size)
     run_single_shot(model, problems, store, config)
     run_iterative(model, "reflection", problems, store, config)
     run_best_of_n(model, problems, store, config)
