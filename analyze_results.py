@@ -23,12 +23,19 @@ from src.data_loading import SPLIT_NAMES, load_problems
 from src.prompts import PROMPT_STYLES
 
 
-def analyse_one_view(view: ResultsView, prompt_style: str, history_mode: str, arguments: argparse.Namespace) -> None:
+def analysis_output_dir(output_dir: str, history_mode: str, all_histories: bool) -> str:
+    """Return the output folder for one history mode."""
+    return os.path.join(output_dir, history_mode) if all_histories else output_dir
+
+
+def analyse_one_view(view: ResultsView, prompt_style: str, history_mode: str,
+                     arguments: argparse.Namespace, output_dir: str) -> None:
     """Print and save the tables and plots of one style under one history mode.
 
     Input:  view (ResultsView), prompt_style (str), history_mode (str), arguments (parsed CLI args).
-    Output: None (CSV and PNG files in arguments.output_dir).
+    Output: None (CSV and PNG files in output_dir).
     """
+    os.makedirs(output_dir, exist_ok=True)
     tag = f"{prompt_style}_{arguments.split}_{history_mode}"
     print(f"\n=========== prompt style: {prompt_style} | history: {history_mode} "
           f"(split: {arguments.split}) ===========")
@@ -37,16 +44,16 @@ def analyse_one_view(view: ResultsView, prompt_style: str, history_mode: str, ar
     for table_name, table in tables.items():
         if table.empty:
             continue
-        table.to_csv(os.path.join(arguments.output_dir, f"{table_name}_{tag}.csv"))
+        table.to_csv(os.path.join(output_dir, f"{table_name}_{tag}.csv"))
         if table_name != "inspection":
             print(f"\n--- {table_name} ---")
             print(table.round(3).to_string())
     plot_by_round(view, arguments.max_rounds, "hidden", f"Hidden pass rate per round ({tag})",
-                  "hidden pass rate", os.path.join(arguments.output_dir, f"hidden_by_round_{tag}.png"))
+                  "hidden pass rate", os.path.join(output_dir, f"hidden_by_round_{tag}.png"))
     plot_by_round(view, arguments.max_rounds, "overfit", f"Overfitting gap per round ({tag})",
                   "share passing visible but failing hidden",
-                  os.path.join(arguments.output_dir, f"overfit_by_round_{tag}.png"))
-    plot_compute_curves(view, arguments.max_rounds, os.path.join(arguments.output_dir, f"compute_{tag}.png"))
+                  os.path.join(output_dir, f"overfit_by_round_{tag}.png"))
+    plot_compute_curves(view, arguments.max_rounds, os.path.join(output_dir, f"compute_{tag}.png"))
 
 
 def main() -> None:
@@ -89,7 +96,8 @@ def main() -> None:
                       f"(difference = {other_mode} - {DEFAULT_HISTORY_MODE}) ---")
                 print(comparison.to_string())
         for history_mode, view in views_by_mode.items():
-            analyse_one_view(view, prompt_style, history_mode, arguments)
+            output_dir = analysis_output_dir(arguments.output_dir, history_mode, arguments.all_histories)
+            analyse_one_view(view, prompt_style, history_mode, arguments, output_dir)
 
 
 if __name__ == "__main__":

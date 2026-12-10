@@ -88,3 +88,5 @@ folders to `style1` / `style2` (their `prompt_style` field still says the old na
 ## Analysis outputs (per style)
 summary (hidden/visible/standard pass, overfit gap split into hard-coded vs other, repair rate, repeat rate,
 tokens), paired comparisons (fixed / broken counts), matched-compute table, inspection list, and 3 plots.
+With `--all-histories`, these per-history outputs are grouped under `analysis/<history_mode>/`; history-comparison
+CSVs remain directly under `analysis/`. A single-history run continues to write directly under `analysis/`.
