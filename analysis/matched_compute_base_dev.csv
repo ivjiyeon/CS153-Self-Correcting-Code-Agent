@@ -1,0 +1,5 @@
+,mean tokens,matched best-of-N,best-of-N tokens,best-of-N hidden pass,method hidden pass,problems,difference,95% CI low,95% CI high,fixed by b,broken by b
+self-reflection,1122.415,5.0,1147.805,0.665,0.61,200.0,-0.055,-0.095,-0.02,2.0,13.0
+ReAct (pass_fail),1041.825,5.0,1147.805,0.665,0.625,200.0,-0.04,-0.08,-0.005,4.0,12.0
+ReAct (traceback),1290.79,6.0,1374.565,0.68,0.62,200.0,-0.06,-0.1,-0.02,2.0,14.0
+ReAct (expected_vs_actual),1536.655,7.0,1604.065,0.685,0.625,200.0,-0.06,-0.105,-0.02,4.0,16.0
