@@ -1,7 +1,49 @@
 """One configuration object shared by every module (replaces the notebook's global CFG)."""
+import argparse
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import List
+
+
+# How earlier attempts are shown to the model in reflection / repair rounds (results of each mode
+# go to their own folder: results/<history_mode>/<prompt_style>/<split>/):
+#   latest       - system prompt + initial prompt + LATEST attempt + method prompt        (default)
+#   full_history - the full multi-turn conversation: every attempt and every method prompt (--full-history)
+#   flat_history - ONE user message: initial prompt + Previous Code 1..n + method prompt  (--flat-history)
+HISTORY_MODES = ["latest", "full_history", "flat_history"]
+DEFAULT_HISTORY_MODE = "latest"
+
+
+def add_history_arguments(parser: argparse.ArgumentParser, allow_all: bool = False) -> None:
+    """Add the history options to a parser: nothing = latest, --full-history, --flat-history
+    (and --all-histories when allow_all). They exclude each other.
+
+    Input:  parser (ArgumentParser), allow_all (bool). Output: None (the parser is changed in place).
+    """
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--full-history", action="store_true",
+                       help="full_history: show the whole conversation (all attempts and method prompts)")
+    group.add_argument("--flat-history", action="store_true",
+                       help="flat_history: one user message with the initial prompt, Previous Code 1..n "
+                            "and the method prompt")
+    if allow_all:
+        group.add_argument("--all-histories", action="store_true", help="every history mode")
+    # with none of these flags the default is 'latest': only the latest attempt is shown
+
+
+def history_modes_from_arguments(arguments: argparse.Namespace) -> List[str]:
+    """Read the options added by add_history_arguments.
+
+    Input:  arguments (parsed args). Output: List[str] of history modes (one, or all of them).
+    """
+    if getattr(arguments, "all_histories", False):
+        return list(HISTORY_MODES)
+    if arguments.full_history:
+        return ["full_history"]
+    if arguments.flat_history:
+        return ["flat_history"]
+    return [DEFAULT_HISTORY_MODE]
 
 
 def default_worker_count() -> int:
@@ -34,6 +76,7 @@ class ExperimentConfig:
     bon_top_p: float = 0.95
 
     # --- repair / reflection ---
+    history_mode: str = DEFAULT_HISTORY_MODE   # 'latest' | 'full_history' | 'flat_history'
     max_rounds: int = 5                    # repair rounds after the single-shot attempt
     max_feedback_tests: int = 3            # failing tests described in one feedback message
     use_all_tests_feedback_level: str = "expected_vs_actual"
@@ -47,5 +90,5 @@ class ExperimentConfig:
 
     @property
     def results_directory(self) -> Path:
-        """results/<prompt_style>/<split>. Output: Path."""
-        return Path(self.results_root) / self.prompt_style / self.split
+        """results/<history_mode>/<prompt_style>/<split>. Output: Path."""
+        return Path(self.results_root) / self.history_mode / self.prompt_style / self.split

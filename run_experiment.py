@@ -1,15 +1,24 @@
-"""Run all methods on a shard of one split for ONE prompt style (default: base). Results go to
-results/<prompt_style>/<split>/ (base, style1 or style2). Other styles run only when requested.
+"""Run all methods on a shard of one split for ONE prompt style (default: base) and ONE history mode
+(default: latest). Results go to results/<history_mode>/<prompt_style>/<split>/. Other styles and
+history modes run only when requested.
+
+History modes (how earlier attempts are shown in reflection / repair rounds):
+    (default)       latest:       system + initial prompt + latest attempt + method prompt     -> results/latest
+    --full-history  full_history: the full multi-turn conversation                            -> results/full_history
+    --flat-history  flat_history: one user message: initial prompt + Previous Code 1..n + method prompt
+                                                                                              -> results/flat_history
 
 Examples:
-    python run_experiment.py --num_problems 10                                        # pilot, base style
-    python run_experiment.py --prompt_style style1 --split dev --num_problems 10      # pilot, style1
-    python run_experiment.py --split dev --shard_index 0 --num_shards 4               # base, one shard
+    python run_experiment.py --num_problems 10                          # pilot: base style, latest history
+    python run_experiment.py --num_problems 10 --full-history           # pilot: full history
+    python run_experiment.py --num_problems 10 --flat-history           # pilot: flat history
+    python run_experiment.py --prompt_style style1 --split dev --num_problems 10
+    python run_experiment.py --split dev --shard_index 0 --num_shards 4
     python run_experiment.py --prompt_style style2 --split eval --use_all_tests
 """
 import argparse
 
-from src.config import ExperimentConfig
+from src.config import ExperimentConfig, add_history_arguments, history_modes_from_arguments
 from src.data_loading import SPLIT_NAMES, load_problems
 from src.experiments import run_best_of_n, run_iterative, run_single_shot
 from src.feedback import FEEDBACK_LEVELS
@@ -41,28 +50,32 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--num_shards", type=int, default=1)
     parser.add_argument("--data_directory", default=default.data_directory)
     parser.add_argument("--results_root", default=default.results_root)
+    add_history_arguments(parser)        # --full-history / --flat-history (default: latest)
     return parser.parse_args()
 
 
 def main() -> None:
     """Run single-shot, self-reflection, best-of-N, ReAct at every feedback level (and optionally
-    use_all_tests) for this shard. Input: CLI args. Output: JSONL files in results/<style>/<split>/."""
+    use_all_tests) for this shard. Input: CLI args.
+    Output: JSONL files in results/<history_mode>/<style>/<split>/."""
     arguments = parse_arguments()
     config = ExperimentConfig(
         model_name=arguments.model_name, prompt_style=arguments.prompt_style, split=arguments.split,
         data_directory=arguments.data_directory, results_root=arguments.results_root,
         num_problems=arguments.num_problems, seed=arguments.seed, max_new_tokens=arguments.max_new_tokens,
         batch_size=arguments.batch_size, bon_n=arguments.bon_n, max_rounds=arguments.max_rounds,
-        use_all_tests_feedback_level=arguments.use_all_tests_feedback_level)
+        use_all_tests_feedback_level=arguments.use_all_tests_feedback_level,
+        history_mode=history_modes_from_arguments(arguments)[0])
     store = ResultStore(config.results_directory, arguments.shard_index)
     problems = load_problems(config.split, config.num_problems, config.seed, arguments.shard_index,
                              arguments.num_shards, config.data_directory)
-    print(f"style={config.prompt_style} split={config.split} shard {arguments.shard_index}/"
-          f"{arguments.num_shards}: {len(problems)} problems | test workers: {config.n_workers}", flush=True)
+    print(f"style={config.prompt_style} history={config.history_mode} split={config.split} shard "
+          f"{arguments.shard_index}/{arguments.num_shards}: {len(problems)} problems | "
+          f"test workers: {config.n_workers} | results: {config.results_directory}", flush=True)
     metadata_path = store.save_run_metadata(config, vars(arguments), arguments.num_shards)
     print(f"run settings saved to {metadata_path}", flush=True)
-    if problems:   # show the BASE prompt of the first problem in the job log
-        print("--- sample BASE prompt (first problem of this shard) ---\n"
+    if problems:   # show the round-0 prompt of the first problem in the job log
+        print("--- sample round-0 prompt (first problem of this shard) ---\n"
               + format_chat(initial_messages(problems[0], config.prompt_style)) + "\n" + "-" * 55, flush=True)
 
     model = LocalCodeModel(config.model_name, config.max_new_tokens, config.batch_size)

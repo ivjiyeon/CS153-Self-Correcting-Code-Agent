@@ -82,7 +82,8 @@ def run_iterative(model: LocalCodeModel, method: str, problems: List[CodingProbl
         level = config.use_all_tests_feedback_level
     assert (method == "react") == (level is not None), "ReAct needs a feedback level; reflection takes none."
     name = "react_use_all_tests" if use_all_tests else results_name(method, level)
-    settings = {"temperature": 0.0, "max_new_tokens": config.max_new_tokens, "history": "full"}
+    # "history" = how earlier attempts are shown to the model (older records say "full" = full_history)
+    settings = {"temperature": 0.0, "max_new_tokens": config.max_new_tokens, "history": config.history_mode}
 
     single_shot_records = {record["task_id"]: record for record in store.load("single_shot")}
     missing = [problem.task_id for problem in problems if problem.task_id not in single_shot_records]

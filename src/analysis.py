@@ -241,6 +241,28 @@ def matched_compute_table(view: ResultsView) -> pd.DataFrame:
     return pd.DataFrame(rows).T.round(3)
 
 
+def history_mode_table(views_by_mode: Dict[str, ResultsView], baseline_mode: str, other_mode: str) -> pd.DataFrame:
+    """Reflection and ReAct repair under two history modes, paired on the same problems.
+
+    Input:  views_by_mode (dict mode -> ResultsView), baseline_mode (str), other_mode (str).
+    Output: DataFrame, one row per method: hidden pass rate and mean total tokens in each mode, then the
+            paired difference (other_mode - baseline_mode) with its 95% CI and the problems fixed /
+            broken by other_mode. Empty if either mode has no iterative results.
+    """
+    rows = {}
+    for label, method, level in ITERATIVE_SPECS:
+        baseline_answers = views_by_mode[baseline_mode].final_answers(method, level)
+        other_answers = views_by_mode[other_mode].final_answers(method, level)
+        if baseline_answers.empty or other_answers.empty:
+            continue
+        rows[label] = {f"hidden pass ({baseline_mode})": baseline_answers["hidden_all_pass"].mean(),
+                       f"hidden pass ({other_mode})": other_answers["hidden_all_pass"].mean(),
+                       f"mean tokens ({baseline_mode})": baseline_answers["total_tokens"].mean(),
+                       f"mean tokens ({other_mode})": other_answers["total_tokens"].mean(),
+                       **paired_comparison(baseline_answers, other_answers)}
+    return pd.DataFrame(rows).T.round(3)
+
+
 def inspection_list(view: ResultsView) -> pd.DataFrame:
     """Final answers that are flagged as hard-coded or overfit (read them manually).
 
@@ -265,19 +287,18 @@ def plot_by_round(view: ResultsView, max_rounds: int, metric: str, title: str, y
     Output: PNG file.
     """
     figure, axis = plt.subplots(figsize=(7.5, 4.8))
-    rounds = list(range(max_rounds + 1))
     for label, method, level in ITERATIVE_SPECS:
         if not view.has(method, level):
             continue
+        rounds = list(range(max_rounds + 1))
         values = []
         for round_limit in rounds:
             answers = view.answers_after_round(method, level, round_limit)
             values.append(answers["hidden_all_pass"].mean() if metric == "hidden"
                           else (answers["visible_all_pass"] & ~answers["hidden_all_pass"]).mean())
         axis.plot(rounds, values, color=METHOD_COLORS[label], linewidth=2, marker="o", label=label)
-    axis.set_xticks(rounds, ["BASE" if round_index == 0 else str(round_index) for round_index in rounds])
     axis.set_title(title, loc="left")
-    axis.set_xlabel("attempt (BASE = single shot)")
+    axis.set_xlabel("round (0 = single shot)")
     axis.set_ylabel(y_label)
     axis.grid(True, color="#e6e5e1")
     axis.legend(fontsize=8, frameon=False)

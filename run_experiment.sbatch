@@ -5,22 +5,31 @@
 #SBATCH --cpus-per-task=16              # test workers: the executor runs tests in parallel on these CPUs
 #SBATCH --mem=64G
 #SBATCH --time=24:00:00
-#SBATCH --array=0-0                     # default: 1 style (base) x 1 shard = 1 array task (see "Usage")
+#SBATCH --array=0-2                     # default: 1 style (base) x 3 history options x 1 shard = 3 tasks
 #SBATCH --output=logs/%x_%A_%a.out
 #SBATCH --error=logs/%x_%A_%a.err
+#
+# Runs ALL THREE history options (how earlier attempts are shown in reflection / repair rounds):
+#   latest        system + initial prompt + latest attempt + method prompt        -> results/latest/...
+#   full_history  the full multi-turn conversation            (--full-history)     -> results/full_history/...
+#   flat_history  one user message: initial prompt + Previous Code 1..n + method prompt
+#                                                              (--flat-history)    -> results/flat_history/...
+# Each array task runs ONE (prompt style, history option, shard) combination on its own GPU.
 #
 # Usage (run from the project folder):
 #   python prepare_data.py              (once; creates data/raw, data/processed, data/private)
 #   mkdir -p logs results
 #
-#   sbatch run_experiment.sbatch                                  # base style only (default)
-#   PROMPT_STYLES_TO_RUN="style1" sbatch run_experiment.sbatch    # one other style
-#   PROMPT_STYLES_TO_RUN="base style1 style2" sbatch --array=0-2 run_experiment.sbatch
+#   sbatch run_experiment.sbatch                                          # base style, all 3 histories
+#   HISTORIES_TO_RUN="latest" sbatch --array=0-0 run_experiment.sbatch    # only the default (latest)
+#   PROMPT_STYLES_TO_RUN="base style1" sbatch --array=0-5 run_experiment.sbatch   # 2 styles x 3 histories
+#   NUM_SHARDS=4 sbatch --array=0-11 run_experiment.sbatch                # 3 histories x 4 shards
 #
-# Array task t runs style number (t / NUM_SHARDS) of PROMPT_STYLES_TO_RUN, shard (t % NUM_SHARDS).
-# So the array range must be 0-(number_of_styles * NUM_SHARDS - 1); pass it with --array=... as above.
-# Every launch also writes results/<style>/<split>/run_metadata_shard<N>.jsonl (settings, job ids, versions).
-# The analysis (analyze_results.py) needs NO GPU: run it on the login node after the jobs finish.
+# The array range must be 0-(styles x histories x shards - 1). Task t = ((style * histories + history)
+# * NUM_SHARDS + shard), so with the defaults: t=0 latest, t=1 full_history, t=2 flat_history.
+# Every launch also writes results/<history>/<style>/<split>/run_metadata_shard<N>.jsonl (settings, versions).
+# The analysis (analyze_results.py) needs NO GPU: run it on the login node after the jobs finish,
+# e.g. `python analyze_results.py --all-histories` to compare the three options.
 
 set -euo pipefail
 
@@ -38,25 +47,38 @@ NUM_PROBLEMS="${NUM_PROBLEMS:-200}"
 USE_ALL_TESTS="${USE_ALL_TESTS:-0}"     # 1 = also run the extra use_all_tests condition
 RESULTS_ROOT="${RESULTS_ROOT:-results}" # use e.g. results_pilot together with NUM_PROBLEMS=10 for a pilot
 NUM_SHARDS="${NUM_SHARDS:-1}"
-PROMPT_STYLES_TO_RUN="${PROMPT_STYLES_TO_RUN:-base}"   # space-separated: base style1 style2 (default: base only)
+PROMPT_STYLES_TO_RUN="${PROMPT_STYLES_TO_RUN:-base}"                              # space-separated: base style1 style2
+HISTORIES_TO_RUN="${HISTORIES_TO_RUN:-latest full_history flat_history}"          # space-separated
 
 read -r -a STYLE_LIST <<< "${PROMPT_STYLES_TO_RUN}"
+read -r -a HISTORY_LIST <<< "${HISTORIES_TO_RUN}"
 ARRAY_TASK_ID="${SLURM_ARRAY_TASK_ID:-0}"
-STYLE_NUMBER=$(( ARRAY_TASK_ID / NUM_SHARDS ))
-if [ "${STYLE_NUMBER}" -ge "${#STYLE_LIST[@]}" ]; then
-    echo "ERROR: array task ${ARRAY_TASK_ID} needs style number ${STYLE_NUMBER}, but PROMPT_STYLES_TO_RUN" \
-         "has only ${#STYLE_LIST[@]} style(s) x ${NUM_SHARDS} shard(s). Fix --array." >&2
+NUM_COMBINATIONS=$(( ${#STYLE_LIST[@]} * ${#HISTORY_LIST[@]} * NUM_SHARDS ))
+if [ "${ARRAY_TASK_ID}" -ge "${NUM_COMBINATIONS}" ]; then
+    echo "ERROR: array task ${ARRAY_TASK_ID} is outside the grid: ${#STYLE_LIST[@]} style(s) x" \
+         "${#HISTORY_LIST[@]} history option(s) x ${NUM_SHARDS} shard(s) = ${NUM_COMBINATIONS} tasks." \
+         "Use --array=0-$(( NUM_COMBINATIONS - 1 ))." >&2
     exit 1
 fi
-PROMPT_STYLE="${STYLE_LIST[${STYLE_NUMBER}]}"
 SHARD_INDEX=$(( ARRAY_TASK_ID % NUM_SHARDS ))
+STYLE_HISTORY_NUMBER=$(( ARRAY_TASK_ID / NUM_SHARDS ))
+HISTORY_MODE="${HISTORY_LIST[$(( STYLE_HISTORY_NUMBER % ${#HISTORY_LIST[@]} ))]}"
+PROMPT_STYLE="${STYLE_LIST[$(( STYLE_HISTORY_NUMBER / ${#HISTORY_LIST[@]} ))]}"
+
+# translate the history option into the command-line flag of run_experiment.py
+case "${HISTORY_MODE}" in
+    latest)        HISTORY_FLAG="" ;;
+    full_history)  HISTORY_FLAG="--full-history" ;;
+    flat_history)  HISTORY_FLAG="--flat-history" ;;
+    *) echo "ERROR: unknown history option '${HISTORY_MODE}' (use latest, full_history, flat_history)" >&2; exit 1 ;;
+esac
 
 EXTRA_FLAGS=""
 if [ "${USE_ALL_TESTS}" = "1" ]; then EXTRA_FLAGS="--use_all_tests"; fi
 
 cd "${SLURM_SUBMIT_DIR:-.}"
 source .venv/bin/activate
-echo "Node: $(hostname) | style ${PROMPT_STYLE} | shard ${SHARD_INDEX}/${NUM_SHARDS} | split ${SPLIT} | CPUs ${SLURM_CPUS_PER_TASK:-?}"
+echo "Node: $(hostname) | style ${PROMPT_STYLE} | history ${HISTORY_MODE} | shard ${SHARD_INDEX}/${NUM_SHARDS} | split ${SPLIT} | CPUs ${SLURM_CPUS_PER_TASK:-?}"
 nvidia-smi || true
 
 python run_experiment.py \
@@ -70,6 +92,7 @@ python run_experiment.py \
     --num_shards ${NUM_SHARDS} \
     --data_directory data \
     --results_root "${RESULTS_ROOT}" \
+    ${HISTORY_FLAG} \
     ${EXTRA_FLAGS}
 
-echo "Finished style ${PROMPT_STYLE} shard ${SHARD_INDEX}"
+echo "Finished style ${PROMPT_STYLE} history ${HISTORY_MODE} shard ${SHARD_INDEX}"

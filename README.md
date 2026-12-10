@@ -27,7 +27,22 @@ Inputs/outputs are pickled Python objects, so no deserialization is needed.
 | `style2` | `Thought:` then a code block; test results arrive as `Observation:` | `react` |
 
 The *method* named `react` (repair with test feedback) is not a style and keeps its name.
-See the exact messages with `python -m src.prompts [--prompt_style base|style1|style2|all] [--full_history]`.
+See the exact messages with `python -m src.prompts [--prompt_style base|style1|style2|all]
+[--full-history | --flat-history | --all-histories] [--previous_attempts N]`.
+
+## History options (reflection and repair rounds)
+How earlier attempts are shown to the model. The method prompt (the review request, or the test feedback plus
+"Fix the code") is worded the same in all three; only the packaging of the history differs.
+
+| option | flag | what the model sees | results folder |
+|---|---|---|---|
+| `latest` (default) | none | system + initial prompt + **latest** attempt (assistant turn) + method prompt | `results/latest` |
+| `full_history` | `--full-history` | the full conversation: every attempt (assistant turn) each followed by its method prompt | `results/full_history` |
+| `flat_history` | `--flat-history` | system + **one** user message: initial prompt + `Previous Code 1..n` (repair: each followed by the test feedback on that code) + method prompt | `results/flat_history` |
+
+`latest` and `full_history` show the model's raw reply as the assistant turn; `flat_history` shows the extracted
+code that was actually tested. Round 0 (single-shot, best-of-N) is the same in all options but is stored in each
+option's own folder, so the three folders are independent and can be analysed or deleted separately.
 
 ## Run
 ```bash
@@ -37,17 +52,20 @@ python prepare_data.py
 python -m src.data_loading --split dev       # sanity: canonical passes, stub fails
 # pilot (10 problems, separate folder so it never mixes with the real run):
 python run_experiment.py --num_problems 10 --results_root results_pilot            # base style
-mkdir -p logs results && sbatch run_experiment.sbatch                              # base only (default)
-PROMPT_STYLES_TO_RUN="base style1 style2" sbatch --array=0-2 run_experiment.sbatch  # several styles
-python analyze_results.py --results_root results --split dev     # CPU only, login node
+python run_experiment.py --num_problems 10 --full-history --results_root results_pilot   # another history option
+mkdir -p logs results && sbatch run_experiment.sbatch              # base style x ALL 3 history options (array 0-2)
+HISTORIES_TO_RUN="latest" sbatch --array=0-0 run_experiment.sbatch  # only the default history
+PROMPT_STYLES_TO_RUN="base style1" sbatch --array=0-5 run_experiment.sbatch   # 2 styles x 3 histories
+python analyze_results.py --results_root results --split dev     # CPU only; default latest (--full-history / --flat-history)
+python analyze_results.py --all-histories                        # all three + comparison against latest
 ```
 Run `SPLIT="eval"` once at the end as a confirmation on the untouched 10%.
 
 ## Results layout
-`results/<base|style1|style2>/<split>/<name>_shard<N>.jsonl`, one line per attempt. Names: `single_shot`,
+`results/<latest|full_history|flat_history>/<base|style1|style2>/<split>/<name>_shard<N>.jsonl`, one line per attempt. Names: `single_shot`,
 `reflection`, `best_of_n` (10 samples/problem), `react_<level>`, `react_use_all_tests`.
 Each line holds everything about the attempt:
-- **prompt**: `prompt_messages` (the exact chat sent to the model, full history included) and, for repair
+- **prompt**: `prompt_messages` (the exact chat sent to the model, as shaped by the history option) and, for repair
   rounds, `feedback_shown` (the feedback text the model saw)
 - **output**: `raw_output`, `thought`, `code`
 - **scores**: visible report (per-test detail), hidden counts, `standard_all_pass`
@@ -56,11 +74,12 @@ Each line holds everything about the attempt:
 `run_metadata_shard<N>.jsonl` (same folder) gets one line per launch: full config, command-line
 arguments, SLURM job ids, package versions and git commit. Hidden-test details (inputs/expected values) are
 deliberately not stored, only pass counts, except in the `use_all_tests` condition.
-Results written before this change have no `prompt_messages`; rename old `results/cot` and `results/react`
-folders to `style1` and `style2` (their `prompt_style` field still says the old name).
+Results written before this change have no `prompt_messages` and sit in `results/<style>/<split>`; they used the
+full conversation, so move them to `results/full_history/<style>/<split>` and rename old `cot` / `react` style
+folders to `style1` / `style2` (their `prompt_style` field still says the old name).
 
 ## Methods
-- All methods start from the same greedy single-shot attempt; multi-round methods keep the full conversation.
+- All methods start from the same greedy single-shot attempt; multi-round methods show earlier attempts according to the history option above.
 - Repair and reflection stop when the visible tests pass (the reflecting model never sees this).
 - Best-of-N: first of the first N samples passing the visible tests (else sample 0); any N <= 10 is analysed,
   and `matched_compute` compares each method with best-of-N at the smallest N costing at least as many tokens.

@@ -7,15 +7,23 @@
 The METHOD names (single_shot, reflection, best_of_n, react) are NOT styles and are unchanged:
 'react' is still the name of the repair-with-test-feedback method.
 
-Every method starts from the same initial prompt. Multi-round methods keep the FULL
-conversation history: each new round appends the model's previous reply and one new user
-message (test feedback for repair, a self-review request for reflection).
+Every method starts from the same round-0 prompt. In reflection and repair rounds the earlier attempts
+are shown to the model in one of three HISTORY modes (config.history_mode; the method prompt, i.e.
+the review request or the test feedback plus 'Fix the code', is worded the same in all of them):
 
-Print sample prompts (no GPU or data needed):
-    python -m src.prompts                          # base style
-    python -m src.prompts --prompt_style style1    # one other style
-    python -m src.prompts --prompt_style all       # every style
-    python -m src.prompts --full_history           # also show the earlier turns of each chat"""
+  latest (default)  system + initial prompt + LATEST attempt (as the assistant's reply) + method prompt
+  full_history      system + initial prompt + every attempt (assistant reply) each followed by its method
+                    prompt - the full multi-turn conversation                       (--full-history)
+  flat_history      system + ONE user message: initial prompt, 'Previous Code 1..n' (for repair each
+                    followed by the test feedback on that code), method prompt        (--flat-history)
+
+Print sample prompts (no GPU or data needed; the sample shows the prompt of round 2, i.e. 2 earlier attempts):
+    python -m src.prompts                              # base style, latest history
+    python -m src.prompts --full-history               # full history ('--flat-history' for flat history)
+    python -m src.prompts --all-histories              # all three history modes
+    python -m src.prompts --prompt_style style1        # another style ('all' prints every style)
+    python -m src.prompts --previous_attempts 4        # prompt of a later round
+"""
 import argparse
 import sys
 from pathlib import Path
@@ -24,7 +32,8 @@ from typing import Dict, List, Optional
 if __package__ in (None, ""):  # started as `python src/prompts.py`: make the `src` package importable
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.config import ExperimentConfig
+from src.config import (DEFAULT_HISTORY_MODE, HISTORY_MODES, ExperimentConfig, add_history_arguments,
+                        history_modes_from_arguments)
 from src.data_loading import CodingProblem, TestSuite
 from src.feedback import FEEDBACK_LEVELS, format_feedback
 
@@ -87,20 +96,28 @@ def initial_messages(problem: CodingProblem, prompt_style: str) -> List[Dict[str
             {"role": "user", "content": problem_text(problem) + task_instruction}]
 
 
+def repair_request(prompt_style: str) -> str:
+    """The closing request of a repair round (same words in every history mode).
+
+    Input:  prompt_style (str). Output: str, e.g. 'Fix the code. Reply with one ```python ...'.
+    """
+    request = ("Think about what went wrong, then fix the code. " if prompt_style != "base"
+               else "Fix the code. ")
+    return f"{request}{style_ending(prompt_style)}"
+
+
 def observation_message(feedback_text: str, prompt_style: str) -> str:
-    """User message that reports test feedback and asks for a fix.
+    """User message that reports test feedback on the previous reply and asks for a fix
+    (latest and full_history modes).
 
     Input:  feedback_text (str), prompt_style (str). Output: str.
     """
     label = FEEDBACK_LABELS[prompt_style]
-    request = ("Think about what went wrong, then fix the code. " if prompt_style != "base"
-               else "Fix the code. ")
-    return (f"{label}: I ran your code on the tests.\n{feedback_text}\n\n"
-            f"{request}{style_ending(prompt_style)}")
+    return f"{label}: I ran your code on the tests.\n{feedback_text}\n\n{repair_request(prompt_style)}"
 
 
 def reflection_message(prompt_style: str) -> str:
-    """User message asking for a self-review WITHOUT any test results.
+    """User message asking for a self-review WITHOUT any test results (same words in every history mode).
 
     Input:  prompt_style (str). Output: str.
     """
@@ -128,17 +145,19 @@ def feedback_text_for_attempt(attempt: dict, level: str, config: ExperimentConfi
     return format_feedback(feedback_report_of(attempt), level, config.max_feedback_tests)
 
 
-def build_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
-               config: ExperimentConfig) -> List[Dict[str, str]]:
-    """Full conversation for the next round.
+def build_chat_turns(method: str, problem: CodingProblem, attempts: List[dict], level: Optional[str],
+                     config: ExperimentConfig) -> List[Dict[str, str]]:
+    """Multi-turn conversation: system, initial prompt, then for each given attempt the model's reply
+    followed by the method prompt (review request, or test feedback + 'Fix the code').
+    Used for history 'full_history' (all attempts) and 'latest' (the last attempt only).
 
     Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
-            history (List[dict]) - this problem's attempts so far, single-shot first,
+            attempts (List[dict]) - the stored attempts to show, oldest first,
             level (str or None) - feedback level for repair, config (ExperimentConfig).
     Output: List[dict] chat messages ending with the new user request.
     """
     messages = initial_messages(problem, config.prompt_style)
-    for attempt in history:
+    for attempt in attempts:
         messages.append({"role": "assistant", "content": attempt["raw_output"]})
         if method == "react":
             feedback_text = feedback_text_for_attempt(attempt, level, config)
@@ -150,20 +169,67 @@ def build_chat(method: str, problem: CodingProblem, history: List[dict], level: 
     return messages
 
 
-def format_chat(messages: List[Dict[str, str]], only_last_message: bool = False) -> str:
+def build_flat_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
+                    config: ExperimentConfig) -> List[Dict[str, str]]:
+    """history 'flat_history': system message + ONE user message holding the initial prompt, every
+    earlier attempt as 'Previous Code k' (for repair followed by the test feedback on that code) and
+    the method prompt. The code shown is the code that was actually tested (extracted from the reply).
+
+    Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
+            history (List[dict]) - all attempts so far, oldest first,
+            level (str or None) - feedback level for repair, config (ExperimentConfig).
+    Output: List[dict] - [system message, user message].
+    """
+    system_message, first_user_message = initial_messages(problem, config.prompt_style)
+    sections = [first_user_message["content"]]
+    for attempt_number, attempt in enumerate(history, start=1):
+        section = f"Previous Code {attempt_number}:\n```python\n{attempt['code'].strip()}\n```"
+        if method == "react":
+            feedback_text = feedback_text_for_attempt(attempt, level, config)
+            section += f"\n{FEEDBACK_LABELS[config.prompt_style]} for Previous Code {attempt_number}:\n{feedback_text}"
+        elif method != "reflection":
+            raise ValueError(method)
+        sections.append(section)
+    sections.append(repair_request(config.prompt_style) if method == "react"
+                    else reflection_message(config.prompt_style))
+    return [system_message, {"role": "user", "content": "\n\n".join(sections)}]
+
+
+def build_chat(method: str, problem: CodingProblem, history: List[dict], level: Optional[str],
+               config: ExperimentConfig) -> List[Dict[str, str]]:
+    """Prompt for the next round, packaged according to config.history_mode.
+
+    Input:  method (str) - 'react' (repair) or 'reflection', problem (CodingProblem),
+            history (List[dict]) - this problem's attempts so far, single-shot first,
+            level (str or None) - feedback level for repair, config (ExperimentConfig).
+    Output: List[dict] chat messages ending with the new user request.
+    """
+    if config.history_mode == "latest":
+        return build_chat_turns(method, problem, history[-1:], level, config)
+    if config.history_mode == "full_history":
+        return build_chat_turns(method, problem, history, level, config)
+    if config.history_mode == "flat_history":
+        return build_flat_chat(method, problem, history, level, config)
+    raise ValueError(f"Unknown history_mode {config.history_mode!r}; choose from {HISTORY_MODES}")
+
+
+def format_chat(messages: List[Dict[str, str]]) -> str:
     """Readable text of a chat, one '[ROLE]' block per message.
 
-    Input:  messages (List[dict]) - chat messages, only_last_message (bool) - show only the
-            final (newly added) message. Output: str.
+    Input:  messages (List[dict]) - chat messages. Output: str.
     """
-    shown_messages = messages[-1:] if only_last_message else messages
-    return "\n\n".join(f"[{message['role'].upper()}]\n{message['content']}" for message in shown_messages)
+    return "\n\n".join(f"[{message['role'].upper()}]\n{message['content']}" for message in messages)
 
 
 # ----------------------------------------------------------------------------------------------
 # Sample prompts (used by main; no data, GPU or model needed)
 # ----------------------------------------------------------------------------------------------
-SAMPLE_CODE = "def minimum(a, b):\n    return max(a, b)"
+SAMPLE_CASES = [((1, 2), 1), ((-5, -4), -5), ((0, 0), 0)]          # (arguments, expected) of the 3 visible tests
+SAMPLE_WRONG_ATTEMPTS = [                                            # (function body, the same as a callable)
+    ("return max(a, b)", lambda a, b: max(a, b)),
+    ("return a + b", lambda a, b: a + b),
+    ("return a * b", lambda a, b: a * b),
+]
 SAMPLE_REPLY_INTRO = {
     "base": "",
     "style1": "The function must return the smaller of the two numbers, so I compare them.\n\n",
@@ -182,78 +248,80 @@ def build_sample_problem() -> CodingProblem:
         description="Write a python function to find the minimum of two numbers.",
         function_name="minimum",
         absolute_tolerance=0.0,
-        visible_tests=["assert minimum(1, 2) == 1", "assert minimum(-5, -4) == -5", "assert minimum(0, 0) == 0"],
+        visible_tests=[f"assert minimum({a}, {b}) == {expected}" for (a, b), expected in SAMPLE_CASES],
         visible=empty_suite,
         hidden=empty_suite,
         reference_solution="def minimum(a, b):\n    return min(a, b)",
     )
 
 
-def build_sample_failed_attempt(prompt_style: str) -> dict:
-    """A made-up wrong first attempt with a visible-test report in the sandbox's format, so the
-    feedback messages can be shown for every level.
+def build_sample_failed_attempt(prompt_style: str, attempt_index: int = 0) -> dict:
+    """A made-up wrong attempt with a visible-test report in the sandbox's format, so the feedback
+    messages can be shown for every level. Different attempt indexes give different wrong codes.
 
-    Input:  prompt_style (str). Output: dict shaped like a stored record (raw_output, code, visible_report).
+    Input:  prompt_style (str), attempt_index (int, 0 = first attempt; the list of wrong codes repeats).
+    Output: dict shaped like a stored record (raw_output, code, visible_report).
     """
-    visible_report = {
-        "n_total": 3, "n_pass": 1, "all_pass": False, "status": "fail", "error": None,
-        "tests": [
-            {"i": 0, "status": "wrong", "input": "minimum(1, 2)", "expected": "1", "actual": "2"},
-            {"i": 1, "status": "wrong", "input": "minimum(-5, -4)", "expected": "-5", "actual": "-4"},
-            {"i": 2, "status": "pass", "input": "minimum(0, 0)", "expected": "0"},
-        ],
-    }
-    raw_output = f"{SAMPLE_REPLY_INTRO[prompt_style]}```python\n{SAMPLE_CODE}\n```"
-    return {"raw_output": raw_output, "code": SAMPLE_CODE, "visible_report": visible_report}
+    function_body, function = SAMPLE_WRONG_ATTEMPTS[attempt_index % len(SAMPLE_WRONG_ATTEMPTS)]
+    code = f"def minimum(a, b):\n    {function_body}"
+    tests = []
+    for test_index, ((first, second), expected) in enumerate(SAMPLE_CASES):
+        actual = function(first, second)
+        test = {"i": test_index, "status": "pass" if actual == expected else "wrong",
+                "input": f"minimum({first}, {second})", "expected": str(expected)}
+        if actual != expected:
+            test["actual"] = str(actual)
+        tests.append(test)
+    n_pass = sum(test["status"] == "pass" for test in tests)
+    visible_report = {"n_total": len(tests), "n_pass": n_pass, "all_pass": n_pass == len(tests),
+                      "status": "fail", "error": None, "tests": tests}
+    raw_output = f"{SAMPLE_REPLY_INTRO[prompt_style]}```python\n{code}\n```"
+    return {"raw_output": raw_output, "code": code, "visible_report": visible_report}
 
 
-def render_sample_prompts(prompt_style: str, show_full_history: bool = False) -> str:
-    """All prompts of one style, as they are sent to the model: the BASE prompt, the
-    self-reflection prompt and the ReAct repair prompt at every feedback level.
+def render_sample_prompts(prompt_style: str, history_mode: str, previous_attempts: int = 2) -> str:
+    """The prompts of one style under one history mode, exactly as sent to the model: the round-0
+    prompt, then the reflection prompt and the ReAct repair prompt at every feedback level for the
+    round that follows `previous_attempts` earlier attempts.
 
-    Input:  prompt_style (str), show_full_history (bool) - print the earlier turns of the
-            reflection / repair chats too (otherwise only the newly added user message).
+    Input:  prompt_style (str), history_mode (str), previous_attempts (int >= 1) - earlier attempts
+            (the printed prompt is the one for round number `previous_attempts`).
     Output: str.
     """
     check_prompt_style(prompt_style)
     problem = build_sample_problem()
-    history = [build_sample_failed_attempt(prompt_style)]
-    config = ExperimentConfig(prompt_style=prompt_style)
-    new_message_note = ("full chat" if show_full_history
-                        else "only the new user message; it follows the BASE prompt and the model's reply")
-
-    sections = [("BASE - single-shot / best-of-N prompt (full chat)",
-                 format_chat(initial_messages(problem, prompt_style)))]
-    reflection_chat = build_chat("reflection", problem, history, None, config)
-    sections.append((f"SELF-REFLECTION, round 1 ({new_message_note})",
-                     format_chat(reflection_chat, only_last_message=not show_full_history)))
+    history = [build_sample_failed_attempt(prompt_style, index) for index in range(previous_attempts)]
+    config = ExperimentConfig(prompt_style=prompt_style, history_mode=history_mode)
+    sections = [("ROUND 0 - single-shot / best-of-N prompt", format_chat(initial_messages(problem, prompt_style))),
+                (f"SELF-REFLECTION prompt, round {previous_attempts}",
+                 format_chat(build_chat("reflection", problem, history, None, config)))]
     for feedback_level in FEEDBACK_LEVELS:
-        repair_chat = build_chat("react", problem, history, feedback_level, config)
-        sections.append((f"REACT REPAIR, round 1, feedback level '{feedback_level}' ({new_message_note})",
-                         format_chat(repair_chat, only_last_message=not show_full_history)))
-
-    banner = f"{'=' * 20} PROMPT STYLE: {prompt_style} {'=' * 20}"
+        sections.append((f"REACT REPAIR prompt, round {previous_attempts}, feedback level '{feedback_level}'",
+                         format_chat(build_chat("react", problem, history, feedback_level, config))))
+    banner = f"{'=' * 12} PROMPT STYLE: {prompt_style} | HISTORY: {history_mode} {'=' * 12}"
     return banner + "".join(f"\n\n--- {title} ---\n{body}" for title, body in sections)
 
 
 def parse_arguments() -> argparse.Namespace:
     """Command-line options. Input: none (sys.argv). Output: argparse.Namespace."""
-    parser = argparse.ArgumentParser(description="Print sample prompts for the chosen prompt style(s).")
+    parser = argparse.ArgumentParser(description="Print sample prompts for the chosen style and history mode.")
     parser.add_argument("--prompt_style", default=DEFAULT_PROMPT_STYLE, choices=PROMPT_STYLES + ["all"],
                         help="style to print (default: base); 'all' prints every style")
-    parser.add_argument("--full_history", action="store_true",
-                        help="print the complete chat of reflection / repair rounds, not just the new message")
+    parser.add_argument("--previous_attempts", type=int, default=2,
+                        help="number of earlier attempts in the sample = the round number (default 2)")
+    add_history_arguments(parser, allow_all=True)
     return parser.parse_args()
 
 
 def main() -> None:
-    """Print the sample prompts of one style (default base) or of all styles.
-    Input: CLI args. Output: text on stdout."""
+    """Print sample prompts of one style (default base) or all styles, for the chosen history mode
+    (default latest). Input: CLI args. Output: text on stdout."""
     arguments = parse_arguments()
     styles = PROMPT_STYLES if arguments.prompt_style == "all" else [arguments.prompt_style]
     for prompt_style in styles:
-        print(render_sample_prompts(prompt_style, show_full_history=arguments.full_history))
-        print()
+        for history_mode in history_modes_from_arguments(arguments):
+            print(render_sample_prompts(prompt_style, history_mode, arguments.previous_attempts))
+            print()
 
 
 if __name__ == "__main__":
