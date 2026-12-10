@@ -1,0 +1,1100 @@
+,condition,task_id,overfit,flags,code
+0,single shot,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = sum(1 for x in arr if x == 0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count else 0.0
+"
+1,single shot,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+2,single shot,Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n+1)) * 4
+"
+3,single shot,Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+4,single shot,Mbpp/391,True,,"def convert_list_dictionary(keys, values, defaults=None):
+    if defaults is None:
+        defaults = []
+    result = []
+    for i in range(len(keys)):
+        result.append({keys[i]: {values[i]: defaults[i]}})
+    return result
+"
+5,single shot,Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+6,single shot,Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+7,single shot,Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+8,single shot,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char.isupper():
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+9,single shot,Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+10,single shot,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+11,single shot,Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([part.lstrip('0') or '1' for part in ip_address.split('.')])
+"
+12,single shot,Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial(n) % 10
+    else:
+        return 0
+
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+"
+13,single shot,Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+14,single shot,Mbpp/165,True,,"def count_char_position(s):
+    alphabet_position = 'abcdefghijklmnopqrstuvwxyz'
+    count = 0
+    for i in range(len(s)):
+        if s[i].lower() == alphabet_position[i].lower():
+            count += 1
+    return count
+"
+15,single shot,Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    next_num = math.ceil(math.sqrt(n + 1)) ** 2
+    return next_num
+"
+16,single shot,Mbpp/103,True,,"def eulerian_num(n, m):
+    if m < 0 or m > n:
+        return 0
+    if n == 0 and m == 0:
+        return 1
+    if n == 1:
+        return 0 if m > 0 else 1
+    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)
+"
+17,single shot,Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    if n == 1:
+        return arr[0]
+    for i in range(0, n-1, 2):
+        if arr[i] != arr[i+1]:
+            return arr[i]
+    return arr[-1]
+"
+18,single shot,Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from itertools import chain
+    from collections import defaultdict
+    common_elements = defaultdict(int)
+    for lst in nested_lists:
+        for element in lst:
+            common_elements[element] += 1
+    return [key for key, count in common_elements.items() if count == len(nested_lists)]
+"
+19,single shot,Mbpp/267,True,,"def square_Sum(n):
+    return sum((2*i + 1)**2 for i in range(n))
+"
+20,single shot,Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+21,single shot,Mbpp/639,True,,"def sample_nam(names):
+    return sum(len(name) for name in names if name[0].isupper())
+"
+22,single shot,Mbpp/14,True,,"def find_Volume(base_length, prism_height, triangle_height):
+    triangle_area = 0.5 * base_length * triangle_height
+    volume = triangle_area * prism_height
+    return volume
+"
+23,single shot,Mbpp/611,True,,"def max_of_nth(matrix, n):
+    # Check if the matrix is empty or n is out of bounds
+    if not matrix or n < 0 or n >= len(matrix[0]):
+        return None
+    
+    # Extract the nth column and find its maximum value
+    nth_column = [row[n] for row in matrix]
+    return max(nth_column)
+"
+24,single shot,Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the rotation count is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+25,single shot,Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
+26,self-reflection,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = sum(1 for x in arr if x == 0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count else 0.0
+"
+27,self-reflection,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+28,self-reflection,Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n+1)) * 4
+"
+29,self-reflection,Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+30,self-reflection,Mbpp/391,True,,"def convert_list_dictionary(keys, values, defaults=None):
+    if defaults is None:
+        defaults = []
+    result = []
+    for i in range(len(keys)):
+        result.append({keys[i]: {values[i]: defaults[i]}})
+    return result
+"
+31,self-reflection,Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+32,self-reflection,Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+33,self-reflection,Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+34,self-reflection,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char.isupper():
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+35,self-reflection,Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+36,self-reflection,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+37,self-reflection,Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([part.lstrip('0') or '1' for part in ip_address.split('.')])
+"
+38,self-reflection,Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial(n) % 10
+    else:
+        return 0
+
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+"
+39,self-reflection,Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+40,self-reflection,Mbpp/165,True,,"def count_char_position(s):
+    alphabet_position = 'abcdefghijklmnopqrstuvwxyz'
+    count = 0
+    for i in range(len(s)):
+        if s[i].lower() == alphabet_position[i].lower():
+            count += 1
+    return count
+"
+41,self-reflection,Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    next_num = math.ceil(math.sqrt(n + 1)) ** 2
+    return next_num
+"
+42,self-reflection,Mbpp/103,True,,"def eulerian_num(n, m):
+    if m < 0 or m > n:
+        return 0
+    if n == 0 and m == 0:
+        return 1
+    if n == 1:
+        return 0 if m > 0 else 1
+    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)
+"
+43,self-reflection,Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    if n == 1:
+        return arr[0]
+    for i in range(0, n-1, 2):
+        if arr[i] != arr[i+1]:
+            return arr[i]
+    return arr[-1]
+"
+44,self-reflection,Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from itertools import chain
+    from collections import defaultdict
+    common_elements = defaultdict(int)
+    for lst in nested_lists:
+        for element in lst:
+            common_elements[element] += 1
+    return [key for key, count in common_elements.items() if count == len(nested_lists)]
+"
+45,self-reflection,Mbpp/267,True,,"def square_Sum(n):
+    return sum((2*i + 1)**2 for i in range(n))
+"
+46,self-reflection,Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+47,self-reflection,Mbpp/639,True,,"def sample_nam(names):
+    return sum(len(name) for name in names if name[0].isupper())
+"
+48,self-reflection,Mbpp/14,True,,"def find_Volume(base_length, prism_height, triangle_height):
+    triangle_area = 0.5 * base_length * triangle_height
+    volume = triangle_area * prism_height
+    return volume
+"
+49,self-reflection,Mbpp/611,True,,"def max_of_nth(matrix, n):
+    # Check if the matrix is empty or n is out of bounds
+    if not matrix or n < 0 or n >= len(matrix[0]):
+        return None
+    
+    # Extract the nth column and find its maximum value
+    nth_column = [row[n] for row in matrix]
+    return max(nth_column)
+"
+50,self-reflection,Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the rotation count is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+51,self-reflection,Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
+52,best-of-N,Mbpp/739,True,,"def find_Index(n):
+    # Triangular numbers are of the form n(n+1)/2
+    # To find the smallest triangular number with n digits,
+    # we need to find the smallest k such that the k-th triangular number has n digits.
+    # The k-th triangular number is approximately k^2 / 2 for large k.
+    # We can use the formula to estimate k and then find the exact k.
+    # For n digits, the smallest triangular number is of the order 10^(n-1).
+    # The smallest k satisfying the triangular number condition can be found by solving:
+    # k^2 / 2 ≈ 10^(n-1) => k ≈ sqrt(2 * 10^(n-1))
+    # We need to find the smallest k such that the k-th triangular number has at least n digits.
+    import math
+    k_approx = int(math.sqrt(2 * 10**(n-1)))
+    while True:
+        triangular_number = k_approx * (k_approx + 1) // 2
+        if len(str(triangular_number)) >= n:
+            return k_approx
+        k_approx += 1
+"
+53,best-of-N,Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for i in range(n + 1):
+        total_count += comb(n, i) ** 2
+    return total_count
+"
+54,best-of-N,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count != 0 else 0.0
+"
+55,best-of-N,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+56,best-of-N,Mbpp/427,True,,"import re
+
+def change_date_format(date_str):
+    # Using regex to match the pattern and replace it
+    new_date_str = re.sub(r'(\d{4})-(\d{2})-(\d{2})', r'\3-\2-\1', date_str)
+    return new_date_str
+"
+57,best-of-N,Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n + 1)) * 4
+"
+58,best-of-N,Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+59,best-of-N,Mbpp/391,True,,"def convert_list_dictionary(keys, values, scores):
+    nested_dict = []
+    for i in range(len(keys)):
+        nested_dict.append({keys[i]: {values[i]: scores[i]}})
+    return nested_dict
+"
+60,best-of-N,Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+61,best-of-N,Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+62,best-of-N,Mbpp/109,True,,"def odd_Equivalent(binary_str, rotations):
+    def rotate_right_once(s):
+        return s[-1] + s[:-1]
+    
+    def is_odd(s):
+        return int(s, 2) % 2 != 0
+    
+    count = 0
+    for _ in range(rotations):
+        if is_odd(binary_str):
+            count += 1
+        binary_str = rotate_right_once(binary_str)
+    return count
+"
+63,best-of-N,Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+64,best-of-N,Mbpp/620,True,,"def largest_subset(nums):
+    from collections import defaultdict
+
+    dp = defaultdict(lambda: 1)  # Initialize dp with 1, as each number is a subset of size 1
+    nums.sort()  # Sort the list to ensure divisibility
+
+    for num in nums:
+        for i in range(2, len(nums) + 1):
+            if num * i in nums:
+                dp[num * i] = max(dp[num * i], dp[num] + 1)
+
+    return max(dp.values())
+"
+65,best-of-N,Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Toggle bits from the second to the second last
+    mask = (1 << (n.bit_length() - 1)) - 2
+    toggled = n ^ mask
+    return toggled
+"
+66,best-of-N,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char >= 'A' and char <= 'Z':
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+67,best-of-N,Mbpp/160,True,,"def find_solution(a, b, n):
+    if (n % gcd(a, b) != 0):
+        return None
+    else:
+        x = 0
+        y = (n // b) if b != 0 else 0
+        while a * x + b * y != n:
+            x += 1
+            y = (n - a * x) // b
+        return (x, y)
+
+def gcd(x, y):
+    while y != 0:
+        (x, y) = (y, x % y)
+    return x
+"
+68,best-of-N,Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+69,best-of-N,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+70,best-of-N,Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([str(int(part)) for part in ip_address.split('.')])
+"
+71,best-of-N,Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial_last_digit(n)
+    else:
+        return 0
+
+def factorial_last_digit(n):
+    if n <= 1:
+        return 1
+    last_digit = 1
+    for i in range(2, n + 1):
+        last_digit = last_digit * i % 10
+    return last_digit
+"
+72,best-of-N,Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+73,best-of-N,Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    sqrt = math.isqrt(n)
+    next_square = (sqrt + 1) ** 2
+    return next_square
+"
+74,best-of-N,Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    for i in range(0, n, 2):
+        if i == n - 1 or arr[i] != arr[i + 1]:
+            return arr[i]
+    return -1
+"
+75,best-of-N,Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i + 1) ** 2 for i in range(n))
+"
+76,best-of-N,Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+77,best-of-N,Mbpp/129,True,,"def magic_square_test(matrix):
+    n = len(matrix)
+    # Calculate the sum for a magic square
+    magic_sum = n * (n ** 2 + 1) // 2
+    
+    # Check the sum of each row
+    for row in matrix:
+        if sum(row) != magic_sum:
+            return False
+            
+    # Check the sum of each column
+    for col in range(n):
+        if sum(matrix[row][col] for row in range(n)) != magic_sum:
+            return False
+            
+    # Check the sum of the main diagonal
+    if sum(matrix[i][i] for i in range(n)) != magic_sum:
+        return False
+    
+    # Check the sum of the secondary diagonal
+    if sum(matrix[i][n - i - 1] for i in range(n)) != magic_sum:
+        return False
+    
+    return True
+"
+78,best-of-N,Mbpp/639,True,,"def sample_nam(names):
+    # Filter out names that start with a lowercase letter
+    filtered_names = [name for name in names if name[0].isupper()]
+    # Sum the lengths of the names in the filtered list
+    return sum(len(name) for name in filtered_names)
+"
+79,best-of-N,Mbpp/14,True,,"def find_Volume(base_length, height, prism_length):
+    area_of_triangle = 0.5 * base_length * height
+    volume = area_of_triangle * prism_length
+    return volume
+"
+80,best-of-N,Mbpp/784,True,,"def mul_even_odd(nums):
+    even = float('inf')
+    odd = float('inf')
+    for num in nums:
+        if num % 2 == 0 and num < even:
+            even = num
+        elif num % 2 != 0 and num < odd:
+            odd = num
+    return even * odd if even != float('inf') and odd != float('inf') else 0
+"
+81,best-of-N,Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the number of rotations is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+82,best-of-N,Mbpp/446,True,,"def count_Occurrence(t, l):
+    count_dict = {item: t.count(item) for item in l if item in t}
+    return sum(count_dict.values())
+"
+83,best-of-N,Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
+84,best-of-N,Mbpp/564,True,,"from itertools import combinations
+
+def count_Pairs(nums, k):
+    count = 0
+    for pair in combinations(nums, 2):
+        if pair[0] != pair[1]:
+            count += 1
+    return count
+"
+85,ReAct (pass_fail),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = sum(1 for x in arr if x == 0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count else 0.0
+"
+86,ReAct (pass_fail),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+87,ReAct (pass_fail),Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n+1)) * 4
+"
+88,ReAct (pass_fail),Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+89,ReAct (pass_fail),Mbpp/391,True,,"def convert_list_dictionary(keys, values, defaults=None):
+    if defaults is None:
+        defaults = []
+    result = []
+    for i in range(len(keys)):
+        result.append({keys[i]: {values[i]: defaults[i]}})
+    return result
+"
+90,ReAct (pass_fail),Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+91,ReAct (pass_fail),Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+92,ReAct (pass_fail),Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+93,ReAct (pass_fail),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char.isupper():
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+94,ReAct (pass_fail),Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+95,ReAct (pass_fail),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+96,ReAct (pass_fail),Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([part.lstrip('0') or '1' for part in ip_address.split('.')])
+"
+97,ReAct (pass_fail),Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial(n) % 10
+    else:
+        return 0
+
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+"
+98,ReAct (pass_fail),Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+99,ReAct (pass_fail),Mbpp/165,True,,"def count_char_position(s):
+    alphabet_position = 'abcdefghijklmnopqrstuvwxyz'
+    count = 0
+    for i in range(len(s)):
+        if s[i].lower() == alphabet_position[i].lower():
+            count += 1
+    return count
+"
+100,ReAct (pass_fail),Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    next_num = math.ceil(math.sqrt(n + 1)) ** 2
+    return next_num
+"
+101,ReAct (pass_fail),Mbpp/103,True,,"def eulerian_num(n, m):
+    if m < 0 or m > n:
+        return 0
+    if n == 0 and m == 0:
+        return 1
+    if n == 1:
+        return 0 if m > 0 else 1
+    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)
+"
+102,ReAct (pass_fail),Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    if n == 1:
+        return arr[0]
+    for i in range(0, n-1, 2):
+        if arr[i] != arr[i+1]:
+            return arr[i]
+    return arr[-1]
+"
+103,ReAct (pass_fail),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from itertools import chain
+    from collections import defaultdict
+    common_elements = defaultdict(int)
+    for lst in nested_lists:
+        for element in lst:
+            common_elements[element] += 1
+    return [key for key, count in common_elements.items() if count == len(nested_lists)]
+"
+104,ReAct (pass_fail),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2*i + 1)**2 for i in range(n))
+"
+105,ReAct (pass_fail),Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+106,ReAct (pass_fail),Mbpp/639,True,,"def sample_nam(names):
+    return sum(len(name) for name in names if name[0].isupper())
+"
+107,ReAct (pass_fail),Mbpp/14,True,,"def find_Volume(base_length, prism_height, triangle_height):
+    triangle_area = 0.5 * base_length * triangle_height
+    volume = triangle_area * prism_height
+    return volume
+"
+108,ReAct (pass_fail),Mbpp/611,True,,"def max_of_nth(matrix, n):
+    # Check if the matrix is empty or n is out of bounds
+    if not matrix or n < 0 or n >= len(matrix[0]):
+        return None
+    
+    # Extract the nth column and find its maximum value
+    nth_column = [row[n] for row in matrix]
+    return max(nth_column)
+"
+109,ReAct (pass_fail),Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the rotation count is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+110,ReAct (pass_fail),Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
+111,ReAct (traceback),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = sum(1 for x in arr if x == 0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count else 0.0
+"
+112,ReAct (traceback),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+113,ReAct (traceback),Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n+1)) * 4
+"
+114,ReAct (traceback),Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+115,ReAct (traceback),Mbpp/391,True,,"def convert_list_dictionary(keys, values, defaults=None):
+    if defaults is None:
+        defaults = []
+    result = []
+    for i in range(len(keys)):
+        result.append({keys[i]: {values[i]: defaults[i]}})
+    return result
+"
+116,ReAct (traceback),Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+117,ReAct (traceback),Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+118,ReAct (traceback),Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+119,ReAct (traceback),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char.isupper():
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+120,ReAct (traceback),Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+121,ReAct (traceback),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+122,ReAct (traceback),Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([part.lstrip('0') or '1' for part in ip_address.split('.')])
+"
+123,ReAct (traceback),Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial(n) % 10
+    else:
+        return 0
+
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+"
+124,ReAct (traceback),Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+125,ReAct (traceback),Mbpp/165,True,,"def count_char_position(s):
+    alphabet_position = 'abcdefghijklmnopqrstuvwxyz'
+    count = 0
+    for i in range(len(s)):
+        if s[i].lower() == alphabet_position[i].lower():
+            count += 1
+    return count
+"
+126,ReAct (traceback),Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    next_num = math.ceil(math.sqrt(n + 1)) ** 2
+    return next_num
+"
+127,ReAct (traceback),Mbpp/103,True,,"def eulerian_num(n, m):
+    if m < 0 or m > n:
+        return 0
+    if n == 0 and m == 0:
+        return 1
+    if n == 1:
+        return 0 if m > 0 else 1
+    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)
+"
+128,ReAct (traceback),Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    if n == 1:
+        return arr[0]
+    for i in range(0, n-1, 2):
+        if arr[i] != arr[i+1]:
+            return arr[i]
+    return arr[-1]
+"
+129,ReAct (traceback),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from itertools import chain
+    from collections import defaultdict
+    common_elements = defaultdict(int)
+    for lst in nested_lists:
+        for element in lst:
+            common_elements[element] += 1
+    return [key for key, count in common_elements.items() if count == len(nested_lists)]
+"
+130,ReAct (traceback),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2*i + 1)**2 for i in range(n))
+"
+131,ReAct (traceback),Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+132,ReAct (traceback),Mbpp/639,True,,"def sample_nam(names):
+    return sum(len(name) for name in names if name[0].isupper())
+"
+133,ReAct (traceback),Mbpp/14,True,,"def find_Volume(base_length, prism_height, triangle_height):
+    triangle_area = 0.5 * base_length * triangle_height
+    volume = triangle_area * prism_height
+    return volume
+"
+134,ReAct (traceback),Mbpp/611,True,,"def max_of_nth(matrix, n):
+    # Check if the matrix is empty or n is out of bounds
+    if not matrix or n < 0 or n >= len(matrix[0]):
+        return None
+    
+    # Extract the nth column and find its maximum value
+    nth_column = [row[n] for row in matrix]
+    return max(nth_column)
+"
+135,ReAct (traceback),Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the rotation count is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+136,ReAct (traceback),Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
+137,ReAct (expected_vs_actual),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = sum(1 for x in arr if x == 0)
+    non_zero_count = len(arr) - zero_count
+    return zero_count / non_zero_count if non_zero_count else 0.0
+"
+138,ReAct (expected_vs_actual),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+139,ReAct (expected_vs_actual),Mbpp/287,True,,"def square_Sum(n):
+    return sum(i**2 for i in range(1, n+1)) * 4
+"
+140,ReAct (expected_vs_actual),Mbpp/781,True,,"def count_divisors(n):
+    count = 0
+    for i in range(1, n + 1):
+        if n % i == 0:
+            count += 1
+    return count % 2 == 0
+"
+141,ReAct (expected_vs_actual),Mbpp/391,True,,"def convert_list_dictionary(keys, values, defaults=None):
+    if defaults is None:
+        defaults = []
+    result = []
+    for i in range(len(keys)):
+        result.append({keys[i]: {values[i]: defaults[i]}})
+    return result
+"
+142,ReAct (expected_vs_actual),Mbpp/118,True,,"def string_to_list(s):
+    return s.split()
+"
+143,ReAct (expected_vs_actual),Mbpp/556,True,,"def find_Odd_Pair(nums, target):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if (nums[i] ^ nums[j]) % 2 != 0:
+                count += 1
+    return count
+"
+144,ReAct (expected_vs_actual),Mbpp/633,True,,"def pair_xor_Sum(nums, k):
+    xor_sum = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            xor_sum += nums[i] ^ nums[j]
+    return xor_sum
+"
+145,ReAct (expected_vs_actual),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_run = current_run = 0
+    for char in s:
+        if char.isupper():
+            current_run += 1
+            max_run = max(max_run, current_run)
+        else:
+            current_run = 0
+    return max_run
+"
+146,ReAct (expected_vs_actual),Mbpp/77,True,,"def is_Diff(n):
+    # Calculate the difference between the sum of digits at odd places
+    # and the sum of digits at even places.
+    odd_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 == 0)
+    even_sum = sum(int(digit) for pos, digit in enumerate(str(n)) if pos % 2 != 0)
+    return odd_sum - even_sum == 0
+"
+147,ReAct (expected_vs_actual),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(text):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, text))
+"
+148,ReAct (expected_vs_actual),Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([part.lstrip('0') or '1' for part in ip_address.split('.')])
+"
+149,ReAct (expected_vs_actual),Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return factorial(n) % 10
+    else:
+        return 0
+
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+"
+150,ReAct (expected_vs_actual),Mbpp/786,True,,"def right_insertion(sorted_list, value):
+    left, right = 0, len(sorted_list)
+    while left < right:
+        mid = (left + right) // 2
+        if sorted_list[mid] < value:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+"
+151,ReAct (expected_vs_actual),Mbpp/165,True,,"def count_char_position(s):
+    alphabet_position = 'abcdefghijklmnopqrstuvwxyz'
+    count = 0
+    for i in range(len(s)):
+        if s[i].lower() == alphabet_position[i].lower():
+            count += 1
+    return count
+"
+152,ReAct (expected_vs_actual),Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    next_num = math.ceil(math.sqrt(n + 1)) ** 2
+    return next_num
+"
+153,ReAct (expected_vs_actual),Mbpp/103,True,,"def eulerian_num(n, m):
+    if m < 0 or m > n:
+        return 0
+    if n == 0 and m == 0:
+        return 1
+    if n == 1:
+        return 0 if m > 0 else 1
+    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)
+"
+154,ReAct (expected_vs_actual),Mbpp/119,True,,"def search(arr):
+    n = len(arr)
+    if n == 1:
+        return arr[0]
+    for i in range(0, n-1, 2):
+        if arr[i] != arr[i+1]:
+            return arr[i]
+    return arr[-1]
+"
+155,ReAct (expected_vs_actual),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from itertools import chain
+    from collections import defaultdict
+    common_elements = defaultdict(int)
+    for lst in nested_lists:
+        for element in lst:
+            common_elements[element] += 1
+    return [key for key, count in common_elements.items() if count == len(nested_lists)]
+"
+156,ReAct (expected_vs_actual),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2*i + 1)**2 for i in range(n))
+"
+157,ReAct (expected_vs_actual),Mbpp/790,True,,"def even_position(lst):
+    return all(x % 2 == 0 for i, x in enumerate(lst) if i % 2 == 0)
+"
+158,ReAct (expected_vs_actual),Mbpp/639,True,,"def sample_nam(names):
+    return sum(len(name) for name in names if name[0].isupper())
+"
+159,ReAct (expected_vs_actual),Mbpp/14,True,,"def find_Volume(base_length, prism_height, triangle_height):
+    triangle_area = 0.5 * base_length * triangle_height
+    volume = triangle_area * prism_height
+    return volume
+"
+160,ReAct (expected_vs_actual),Mbpp/611,True,,"def max_of_nth(matrix, n):
+    # Check if the matrix is empty or n is out of bounds
+    if not matrix or n < 0 or n >= len(matrix[0]):
+        return None
+    
+    # Extract the nth column and find its maximum value
+    nth_column = [row[n] for row in matrix]
+    return max(nth_column)
+"
+161,ReAct (expected_vs_actual),Mbpp/743,True,,"def rotate_right(lst, k):
+    k %= len(lst)  # In case the rotation count is greater than the list length
+    return lst[-k:] + lst[:-k]
+"
+162,ReAct (expected_vs_actual),Mbpp/113,True,,"def check_integer(s):
+    try:
+        int(s)
+        return True
+    except ValueError:
+        return False
+"
