@@ -61,6 +61,28 @@ python analyze_results.py --all-histories                        # all three + c
 ```
 Run `SPLIT="eval"` once at the end as a confirmation on the untouched 10%.
 
+## Using a different model (e.g. Qwen2.5-7B)
+The data from `prepare_data.py` does not depend on the model, so do not redo it.
+1. **Pick the model.** The setup uses `Qwen/Qwen2.5-3B-Instruct`; the like-for-like larger model is
+   `Qwen/Qwen2.5-7B-Instruct`. (`Qwen/Qwen2.5-Coder-7B-Instruct` changes the size *and* the code specialisation at once.)
+2. **Download it on the login node** (internet needed; use the same cache folder as the existing model):
+   `HF_HOME=/path/to/shared/hf_cache python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset`
+   and copy the `Model folder:` path it prints.
+3. **Pilot on a GPU node** with its own results folder, and watch memory and time per problem:
+   `python run_experiment.py --model_name <model folder> --num_problems 10 --results_root results_qwen7b_pilot`
+4. **Full run**, again with its own results folder:
+   `MODEL_NAME=<model folder> RESULTS_ROOT=results_qwen7b sbatch run_experiment.sbatch`
+   If the GPU runs out of memory add `BATCH_SIZE=32 BON_BATCH_SIZE=80` (or lower); if jobs hit the time limit raise
+   `#SBATCH --time` or use `NUM_SHARDS` (with a matching `--array`).
+5. **Analyse** with a separate output folder, so the 3B tables are not overwritten:
+   `python analyze_results.py --results_root results_qwen7b --all-histories --output_dir analysis_qwen7b`
+
+Never reuse a results folder for another model: results are resumed by problem id, so the new model would skip
+everything the old one finished. `run_experiment.py` refuses to start in a folder that holds another model's results
+(each record stores its `model_name`; a Hugging Face id and a cache path of the same model count as the same model).
+Qwen3 models need extra care: their chat template switches on a thinking mode by default, which this code does not
+turn off yet.
+
 ## Results layout
 `results/<latest|full_history|flat_history>/<base|style1|style2>/<split>/<name>_shard<N>.jsonl`, one line per attempt. Names: `single_shot`,
 `reflection`, `best_of_n` (10 samples/problem), `react_<level>`, `react_use_all_tests`.
@@ -88,5 +110,3 @@ folders to `style1` / `style2` (their `prompt_style` field still says the old na
 ## Analysis outputs (per style)
 summary (hidden/visible/standard pass, overfit gap split into hard-coded vs other, repair rate, repeat rate,
 tokens), paired comparisons (fixed / broken counts), matched-compute table, inspection list, and 3 plots.
-With `--all-histories`, these per-history outputs are grouped under `analysis/<history_mode>/`; history-comparison
-CSVs remain directly under `analysis/`. A single-history run continues to write directly under `analysis/`.

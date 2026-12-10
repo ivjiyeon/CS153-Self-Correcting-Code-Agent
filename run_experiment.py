@@ -43,7 +43,11 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--num_problems", type=int, default=default.num_problems)
     parser.add_argument("--max_rounds", type=int, default=default.max_rounds)
     parser.add_argument("--max_new_tokens", type=int, default=default.max_new_tokens)
-    parser.add_argument("--batch_size", type=int, default=default.batch_size)
+    parser.add_argument("--batch_size", type=int, default=default.batch_size,
+                        help="sequences per generate() call (lower it if the GPU runs out of memory)")
+    parser.add_argument("--bon_batch_size", type=int, default=default.bon_batch_size,
+                        help="sequences per generate() call for best-of-N sampling (lower it for a larger model "
+                             "or a smaller GPU)")
     parser.add_argument("--bon_n", type=int, default=default.bon_n)
     parser.add_argument("--seed", type=int, default=default.seed)
     parser.add_argument("--shard_index", type=int, default=0)
@@ -63,10 +67,11 @@ def main() -> None:
         model_name=arguments.model_name, prompt_style=arguments.prompt_style, split=arguments.split,
         data_directory=arguments.data_directory, results_root=arguments.results_root,
         num_problems=arguments.num_problems, seed=arguments.seed, max_new_tokens=arguments.max_new_tokens,
-        batch_size=arguments.batch_size, bon_n=arguments.bon_n, max_rounds=arguments.max_rounds,
+        batch_size=arguments.batch_size, bon_batch_size=arguments.bon_batch_size, bon_n=arguments.bon_n, max_rounds=arguments.max_rounds,
         use_all_tests_feedback_level=arguments.use_all_tests_feedback_level,
         history_mode=history_modes_from_arguments(arguments)[0])
     store = ResultStore(config.results_directory, arguments.shard_index)
+    store.check_same_model(config.model_name)     # never resume into another model's results
     problems = load_problems(config.split, config.num_problems, config.seed, arguments.shard_index,
                              arguments.num_shards, config.data_directory)
     print(f"style={config.prompt_style} history={config.history_mode} split={config.split} shard "

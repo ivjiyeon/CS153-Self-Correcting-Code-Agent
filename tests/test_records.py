@@ -47,3 +47,24 @@ def test_run_metadata_is_appended_per_launch(tmp_path):
     lines = [json.loads(line) for line in open(path)]
     assert path.name == "run_metadata_shard3.jsonl" and len(lines) == 2
     assert lines[0]["config"]["prompt_style"] == "style2" and lines[0]["num_shards"] == 4
+
+
+def test_model_identity_matches_hub_id_and_cache_path():
+    from src.records import model_identity
+    cache_path = "/shared/hf_cache/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/abc123"
+    assert model_identity(cache_path) == model_identity("Qwen/Qwen2.5-7B-Instruct") == "Qwen/Qwen2.5-7B-Instruct"
+    assert model_identity("/local/my_model/") == "/local/my_model"
+
+
+def test_results_of_another_model_are_refused(tmp_path):
+    import pytest
+    store = ResultStore(tmp_path, shard_index=0)
+    record = make_record(ExperimentConfig(model_name="Qwen/Qwen2.5-3B-Instruct"), "single_shot", sample_problem(),
+                         FakeGeneration(), "code", {"visible": passing_report(), "hidden": passing_report()}, [])
+    store.append("single_shot", [record])
+    store.save_run_metadata(ExperimentConfig(), {}, num_shards=1)          # metadata files are ignored by the check
+    store.check_same_model("Qwen/Qwen2.5-3B-Instruct")                      # same model: fine
+    store.check_same_model("/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/x")   # same model as a cache path: fine
+    with pytest.raises(RuntimeError, match="different --results_root"):
+        store.check_same_model("Qwen/Qwen2.5-7B-Instruct")
+    ResultStore(tmp_path / "empty", shard_index=0).check_same_model("anything")    # empty folder: fine

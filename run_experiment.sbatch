@@ -25,6 +25,10 @@
 #   PROMPT_STYLES_TO_RUN="base style1" sbatch --array=0-5 run_experiment.sbatch   # 2 styles x 3 histories
 #   NUM_SHARDS=4 sbatch --array=0-11 run_experiment.sbatch                # 3 histories x 4 shards
 #
+# Another model (download it first with `python download_assets.py --model_name <id>` on the login node;
+# ALWAYS give it its own results folder, results of different models must not share one):
+#   MODEL_NAME=/path/printed/by/download_assets RESULTS_ROOT=results_qwen7b sbatch run_experiment.sbatch
+#
 # The array range must be 0-(styles x histories x shards - 1). Task t = ((style * histories + history)
 # * NUM_SHARDS + shard), so with the defaults: t=0 latest, t=1 full_history, t=2 flat_history.
 # Every launch also writes results/<history>/<style>/<split>/run_metadata_shard<N>.jsonl (settings, versions).
@@ -47,6 +51,8 @@ NUM_PROBLEMS="${NUM_PROBLEMS:-200}"
 USE_ALL_TESTS="${USE_ALL_TESTS:-0}"     # 1 = also run the extra use_all_tests condition
 RESULTS_ROOT="${RESULTS_ROOT:-results}" # use e.g. results_pilot together with NUM_PROBLEMS=10 for a pilot
 NUM_SHARDS="${NUM_SHARDS:-1}"
+BATCH_SIZE="${BATCH_SIZE:-64}"          # lower these two if a larger model runs out of GPU memory
+BON_BATCH_SIZE="${BON_BATCH_SIZE:-160}"
 PROMPT_STYLES_TO_RUN="${PROMPT_STYLES_TO_RUN:-base}"                              # space-separated: base style1 style2
 HISTORIES_TO_RUN="${HISTORIES_TO_RUN:-latest full_history flat_history}"          # space-separated
 
@@ -88,6 +94,8 @@ python run_experiment.py \
     --num_problems ${NUM_PROBLEMS} \
     --max_rounds 5 \
     --bon_n 10 \
+    --batch_size ${BATCH_SIZE} \
+    --bon_batch_size ${BON_BATCH_SIZE} \
     --shard_index ${SHARD_INDEX} \
     --num_shards ${NUM_SHARDS} \
     --data_directory data \
