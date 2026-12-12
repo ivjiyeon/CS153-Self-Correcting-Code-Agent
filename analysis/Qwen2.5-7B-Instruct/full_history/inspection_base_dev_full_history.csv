@@ -1,0 +1,1382 @@
+,condition,task_id,overfit,flags,code
+0,single shot,Mbpp/739,True,,"def find_Index(n):
+    low, high = 1, 100000
+    while low < high:
+        mid = (low + high) // 2
+        tri_num = mid * (mid + 1) // 2
+        if len(str(tri_num)) < n:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+"
+1,single shot,Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+2,single shot,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0.0
+    return zero_count / non_zero_count
+"
+3,single shot,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+4,single shot,Mbpp/427,True,,"def change_date_format(date_str):
+    year, month, day = date_str.split('-')
+    return f'{day}-{month}-{year}'
+"
+5,single shot,Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+6,single shot,Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+7,single shot,Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+8,single shot,Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+9,single shot,Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Calculate the number of bits in the number
+    num_bits = n.bit_length()
+    
+    # If there are less than 3 bits, there are no middle bits to toggle
+    if num_bits < 3:
+        return n
+    
+    # Create a mask that has all bits set except the first and last
+    mask = (1 << (num_bits - 1)) - 1  # Sets all bits
+    mask &= ~(1 | (1 << (num_bits - 1)))  # Clears the first and last bit
+    
+    # Toggle the middle bits by XORing the number with the mask
+    result = n ^ mask
+    
+    return result
+"
+10,single shot,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_length = 0
+    current_length = 0
+    
+    for char in s:
+        if char.isupper():
+            current_length += 1
+            max_length = max(max_length, current_length)
+        else:
+            current_length = 0
+    
+    return max_length
+"
+11,single shot,Mbpp/77,True,,"def is_Diff(n):
+    # Convert the number to a string to easily access each digit
+    str_n = str(n)
+    # Calculate the alternating sum of the digits
+    alt_sum = sum(int(str_n[i]) if i % 2 == 0 else -int(str_n[i]) for i in range(len(str_n)))
+    # Check if the alternating sum is divisible by 11
+    return alt_sum % 11 == 0
+"
+12,single shot,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+13,single shot,Mbpp/593,True,,"def removezero_ip(ip):
+    return '.'.join([str(int(part)) for part in ip.split('.')])
+"
+14,single shot,Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+15,single shot,Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    if not nested_lists:
+        return []
+    
+    # Flatten the nested list and count occurrences of each element
+    from collections import Counter
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+16,single shot,Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    pattern = r'^-?\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+17,single shot,Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i - 1)**2 for i in range(1, n + 1))
+"
+18,single shot,Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+19,single shot,Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+20,single shot,Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+21,single shot,Mbpp/14,True,,"def find_Volume(base, height, length):
+    triangle_area = 0.5 * base * height
+    return triangle_area * length
+"
+22,single shot,Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # In case the rotation count is greater than list length
+    return lst[-k:] + lst[:-k]
+"
+23,single shot,Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Remove any leading or trailing whitespace
+    s = s.strip()
+    # Check if the string is empty after stripping
+    if not s:
+        return False
+    # Check if the string contains only digits or a single '-' sign at the beginning
+    if s[0] == '-' and len(s) > 1 and s[1:].isdigit():
+        return True
+    elif s.isdigit():
+        return True
+    else:
+        return False
+"
+24,self-reflection,Mbpp/739,True,,"def find_Index(n):
+    low, high = 1, 100000
+    while low < high:
+        mid = (low + high) // 2
+        tri_num = mid * (mid + 1) // 2
+        if len(str(tri_num)) < n:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+"
+25,self-reflection,Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+26,self-reflection,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0.0
+    return zero_count / non_zero_count
+"
+27,self-reflection,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+28,self-reflection,Mbpp/427,True,,"def change_date_format(date_str):
+    year, month, day = date_str.split('-')
+    return f'{day}-{month}-{year}'
+"
+29,self-reflection,Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+30,self-reflection,Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+31,self-reflection,Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+32,self-reflection,Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+33,self-reflection,Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Calculate the number of bits in the number
+    num_bits = n.bit_length()
+    
+    # If there are less than 3 bits, there are no middle bits to toggle
+    if num_bits < 3:
+        return n
+    
+    # Create a mask that has all bits set except the first and last
+    mask = (1 << (num_bits - 1)) - 1  # Sets all bits
+    mask &= ~(1 | (1 << (num_bits - 1)))  # Clears the first and last bit
+    
+    # Toggle the middle bits by XORing the number with the mask
+    result = n ^ mask
+    
+    return result
+"
+34,self-reflection,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_length = 0
+    current_length = 0
+    
+    for char in s:
+        if char.isupper():
+            current_length += 1
+            max_length = max(max_length, current_length)
+        else:
+            current_length = 0
+    
+    return max_length
+"
+35,self-reflection,Mbpp/77,True,,"def is_Diff(n):
+    # Convert the number to a string to easily access each digit
+    str_n = str(n)
+    # Calculate the alternating sum of the digits
+    alt_sum = sum(int(str_n[i]) if i % 2 == 0 else -int(str_n[i]) for i in range(len(str_n)))
+    # Check if the alternating sum is divisible by 11
+    return alt_sum % 11 == 0
+"
+36,self-reflection,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+37,self-reflection,Mbpp/593,True,,"def removezero_ip(ip):
+    return '.'.join([str(int(part)) for part in ip.split('.')])
+"
+38,self-reflection,Mbpp/765,True,,"def is_polite(n):
+    count, num = 0, 0
+    while count < n:
+        num += 1
+        if bin(num).count('1') > 1:  # Check if the number is not a power of 2
+            count += 1
+    return num
+"
+39,self-reflection,Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+40,self-reflection,Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    if not nested_lists:
+        return []
+    
+    # Flatten the nested list and count occurrences of each element
+    from collections import Counter
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+41,self-reflection,Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    pattern = r'^-?\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+42,self-reflection,Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i - 1)**2 for i in range(1, n + 1))
+"
+43,self-reflection,Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+44,self-reflection,Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+45,self-reflection,Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+46,self-reflection,Mbpp/14,True,,"def find_Volume(base, height, length):
+    triangle_area = 0.5 * base * height
+    return triangle_area * length
+"
+47,self-reflection,Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # In case the rotation count is greater than list length
+    return lst[-k:] + lst[:-k]
+"
+48,self-reflection,Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Remove any leading or trailing whitespace
+    s = s.strip()
+    # Check if the string is empty after stripping
+    if not s:
+        return False
+    # Check if the string contains only digits or a single '-' sign at the beginning
+    if s[0] == '-' and len(s) > 1 and s[1:].isdigit():
+        return True
+    elif s.isdigit():
+        return True
+    else:
+        return False
+"
+49,best-of-N,Mbpp/739,True,,"def find_Index(n):
+    """"""
+    Find the index of the smallest triangular number with n digits.
+    
+    :param n: An integer representing the number of digits.
+    :return: The index of the smallest triangular number with n digits.
+    """"""
+    start = 1
+    while True:
+        triangular_number = (start * (start + 1)) // 2
+        if len(str(triangular_number)) == n:
+            return start
+        start += 1
+"
+50,best-of-N,Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0.0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+51,best-of-N,Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0
+    return zero_count / non_zero_count
+"
+52,best-of-N,Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+53,best-of-N,Mbpp/427,True,,"def change_date_format(date_str):
+    """"""
+    Convert a date from yyyy-mm-dd format to dd-mm-yyyy format.
+    
+    :param date_str: A string representing the date in yyyy-mm-dd format.
+    :return: A string representing the date in dd-mm-yyyy format.
+    """"""
+    year, month, day = date_str.split('-')
+    return f""{day}-{month}-{year}""
+"
+54,best-of-N,Mbpp/145,True,,"def max_Abs_Diff(arr):
+    """"""
+    Finds the maximum absolute difference between any two elements in the given array.
+    
+    :param arr: List of integers
+    :return: Maximum absolute difference between any two elements in the array
+    """"""
+    if not arr or len(arr) < 2:
+        raise ValueError(""Array must contain at least two elements"")
+    
+    min_element = arr[0]
+    max_element = arr[0]
+    
+    for num in arr:
+        if num < min_element:
+            min_element = num
+        if num > max_element:
+            max_element = num
+    
+    return max_element - min_element
+"
+55,best-of-N,Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+56,best-of-N,Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+57,best-of-N,Mbpp/445,True,,"def index_multiplication(tuple1, tuple2):
+    result = []
+    for i in range(max(len(tuple1), len(tuple2))):
+        if i < len(tuple1) and i < len(tuple2):
+            result.append((tuple1[i][0] * tuple2[i][0], tuple1[i][1] * tuple2[i][1]))
+        elif i < len(tuple1):
+            result.append((tuple1[i][0] * 1, tuple1[i][1] * 1))
+        else:
+            result.append((1 * tuple2[i][0], 1 * tuple2[i][1]))
+    return tuple(result)
+"
+58,best-of-N,Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+59,best-of-N,Mbpp/138,True,,"def is_Sum_Of_Powers_Of_Two(n):
+    """"""
+    Check if the given number can be represented as the sum of non-zero powers of 2.
+    
+    Args:
+    n (int): The number to check.
+    
+    Returns:
+    bool: True if the number can be represented as such, False otherwise.
+    """"""
+    # Keep subtracting powers of 2 until n reaches 0 or we find a remainder
+    power = 1
+    while n > 0:
+        if n % (power * 2) == n:
+            return False
+        n %= power * 2
+        power *= 2
+    return True
+"
+60,best-of-N,Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+61,best-of-N,Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Convert the number to binary, remove the '0b' prefix, and ensure it's at least 3 bits long
+    binary_str = bin(n)[2:].zfill(3 if n < 4 else len(bin(n)) - 2)
+    
+    # Toggle all bits except the first and the last
+    toggled_str = binary_str[0] + ''.join('1' if b == '0' else '0' for b in binary_str[1:-1]) + binary_str[-1]
+    
+    # Convert the toggled binary string back to an integer
+    return int(toggled_str, 2)
+"
+62,best-of-N,Mbpp/806,True,,"def max_run_uppercase(s):
+    max_count = 0
+    current_count = 0
+    
+    for char in s:
+        if char.isupper():
+            current_count += 1
+            max_count = max(max_count, current_count)
+        else:
+            current_count = 0
+            
+    return max_count
+"
+63,best-of-N,Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+64,best-of-N,Mbpp/593,True,,"def removezero_ip(ip_address):
+    return '.'.join([str(int(part)) for part in ip_address.split('.')])
+"
+65,best-of-N,Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        factorial = 1
+        for i in range(2, n + 1):
+            factorial *= i
+        return factorial % 10
+    else:
+        return 0
+"
+66,best-of-N,Mbpp/398,True,,"def sum_of_digits(numbers):
+    total_sum = 0
+    for num in numbers:
+        if isinstance(num, int) or (isinstance(num, str) and num.isdigit()):
+            total_sum += sum(int(digit) for digit in str(abs(int(num))))
+        elif isinstance(num, list):
+            total_sum += sum_of_digits(num)
+    return total_sum
+"
+67,best-of-N,Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    root = math.isqrt(n)
+    next_square = (root + 1) ** 2
+    return next_square
+"
+68,best-of-N,Mbpp/765,True,,"def is_polite(n):
+    count, num = 0, 0
+    while count <= n:
+        num += 1
+        # Check if the number is not a power of 2 (which means it's polite)
+        if bin(num).count('1') > 1:
+            count += 1
+        if count == n:
+            return num
+"
+69,best-of-N,Mbpp/769,True,,"def Diff(list1, list2):
+    # Convert both lists to sets to remove duplicates and allow set operations
+    set1 = set(list1)
+    set2 = set(list2)
+    
+    # Use symmetric difference to find elements present in either of the sets
+    diff_set = set1.symmetric_difference(set2)
+    
+    # Return the symmetric difference as a sorted list
+    return sorted(list(diff_set))
+"
+70,best-of-N,Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+71,best-of-N,Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    from collections import Counter
+    
+    # Flatten the nested lists into a single list
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    
+    # Count occurrences of each element
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+72,best-of-N,Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    # Regular expression to match a decimal number with exactly 2 decimal places
+    pattern = r'^\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+73,best-of-N,Mbpp/267,True,,"def square_Sum(n):
+    return sum([i**2 for i in range(1, 2*n, 2)])
+"
+74,best-of-N,Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        else:
+            return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+75,best-of-N,Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+76,best-of-N,Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+77,best-of-N,Mbpp/14,True,,"def find_Volume(base_length, base_width, height):
+    triangle_area = 0.5 * base_length * base_width
+    volume = triangle_area * height
+    return volume
+"
+78,best-of-N,Mbpp/92,True,,"def is_undulating(number):
+    num_str = str(number)
+    if len(num_str) < 3:
+        return False
+    for i in range(len(num_str) - 1):
+        if num_str[i] == num_str[i + 1]:
+            continue
+        elif i == 0 and num_str[i] != num_str[i + 2]:
+            return False
+        elif i > 0 and num_str[i] == num_str[i - 1]:
+            return False
+    return True
+"
+79,best-of-N,Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # Handle cases where k is larger than the list length
+    return lst[-k:] + lst[:-k]
+"
+80,best-of-N,Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Check if the string is empty
+    if not s:
+        return False
+    
+    # Remove leading and trailing whitespaces
+    s = s.strip()
+    
+    # Check if the string is composed only of digits or optional leading '+' or '-'
+    return s.isdigit() or (s[0] in '+-' and s[1:].isdigit())
+"
+81,best-of-N,Mbpp/630,True,,"def get_coordinates(coord):
+    x, y = coord
+    return [[x-1, y-1], [x-1, y], [x-1, y+1], [x, y-1], [x, y], [x, y+1], [x+1, y-1], [x+1, y], [x+1, y+1]]
+"
+82,ReAct (pass_fail),Mbpp/739,True,,"def find_Index(n):
+    low, high = 1, 100000
+    while low < high:
+        mid = (low + high) // 2
+        tri_num = mid * (mid + 1) // 2
+        if len(str(tri_num)) < n:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+"
+83,ReAct (pass_fail),Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+84,ReAct (pass_fail),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0.0
+    return zero_count / non_zero_count
+"
+85,ReAct (pass_fail),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+86,ReAct (pass_fail),Mbpp/427,True,,"def change_date_format(date_str):
+    year, month, day = date_str.split('-')
+    return f'{day}-{month}-{year}'
+"
+87,ReAct (pass_fail),Mbpp/287,True,,"def square_Sum(n):
+    return (2 * n * (n + 1) * (2 * n + 1)) // 3 if n > 0 else 0
+"
+88,ReAct (pass_fail),Mbpp/310,True,,"def string_to_tuple(input_string):
+    return tuple(input_string.replace("" "", """"))
+"
+89,ReAct (pass_fail),Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+90,ReAct (pass_fail),Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+91,ReAct (pass_fail),Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+92,ReAct (pass_fail),Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+93,ReAct (pass_fail),Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Calculate the number of bits in the number
+    num_bits = n.bit_length()
+    
+    # If there are less than 3 bits, there are no middle bits to toggle
+    if num_bits < 3:
+        return n
+    
+    # Create a mask that has all bits set except the first and last
+    mask = (1 << (num_bits - 1)) - 1  # Sets all bits
+    mask &= ~(1 | (1 << (num_bits - 1)))  # Clears the first and last bit
+    
+    # Toggle the middle bits by XORing the number with the mask
+    result = n ^ mask
+    
+    return result
+"
+94,ReAct (pass_fail),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_length = 0
+    current_length = 0
+    
+    for char in s:
+        if char.isupper():
+            current_length += 1
+            max_length = max(max_length, current_length)
+        else:
+            current_length = 0
+    
+    return max_length
+"
+95,ReAct (pass_fail),Mbpp/77,True,,"def is_Diff(n):
+    # Convert the number to a string to easily access each digit
+    str_n = str(n)
+    # Calculate the alternating sum of the digits
+    alt_sum = sum(int(str_n[i]) if i % 2 == 0 else -int(str_n[i]) for i in range(len(str_n)))
+    # Check if the alternating sum is divisible by 11
+    return alt_sum % 11 == 0
+"
+96,ReAct (pass_fail),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+97,ReAct (pass_fail),Mbpp/593,True,,"def removezero_ip(ip):
+    return '.'.join([str(int(part)) for part in ip.split('.')])
+"
+98,ReAct (pass_fail),Mbpp/765,True,,"def is_polite(n):
+    count, num = 0, 0
+    while count < n:
+        num += 1
+        if bin(num).count('1') > 1:  # Check if the number is not a power of 2
+            count += 1
+    return num
+"
+99,ReAct (pass_fail),Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+100,ReAct (pass_fail),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    if not nested_lists:
+        return []
+    
+    # Flatten the nested list and count occurrences of each element
+    from collections import Counter
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+101,ReAct (pass_fail),Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    pattern = r'^-?\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+102,ReAct (pass_fail),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i - 1)**2 for i in range(1, n + 1))
+"
+103,ReAct (pass_fail),Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+104,ReAct (pass_fail),Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+105,ReAct (pass_fail),Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+106,ReAct (pass_fail),Mbpp/14,True,,"def find_Volume(base, height, length):
+    triangle_area = 0.5 * base * height
+    return triangle_area * length
+"
+107,ReAct (pass_fail),Mbpp/92,True,,"def is_undulating(number):
+    str_num = str(number)
+    if len(str_num) < 3 or len(set(str_num)) != 2:
+        return False
+    return all(str_num[i] != str_num[i+1] for i in range(len(str_num)-1))
+"
+108,ReAct (pass_fail),Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # In case the rotation count is greater than list length
+    return lst[-k:] + lst[:-k]
+"
+109,ReAct (pass_fail),Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Remove any leading or trailing whitespace
+    s = s.strip()
+    # Check if the string is empty after stripping
+    if not s:
+        return False
+    # Check if the string contains only digits or a single '-' sign at the beginning
+    if s[0] == '-' and len(s) > 1 and s[1:].isdigit():
+        return True
+    elif s.isdigit():
+        return True
+    else:
+        return False
+"
+110,ReAct (traceback),Mbpp/739,True,,"def find_Index(n):
+    low, high = 1, 100000
+    while low < high:
+        mid = (low + high) // 2
+        tri_num = mid * (mid + 1) // 2
+        if len(str(tri_num)) < n:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+"
+111,ReAct (traceback),Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+112,ReAct (traceback),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0.0
+    return zero_count / non_zero_count
+"
+113,ReAct (traceback),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+114,ReAct (traceback),Mbpp/427,True,,"def change_date_format(date_str):
+    year, month, day = date_str.split('-')
+    return f'{day}-{month}-{year}'
+"
+115,ReAct (traceback),Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+116,ReAct (traceback),Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+117,ReAct (traceback),Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+118,ReAct (traceback),Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+119,ReAct (traceback),Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Calculate the number of bits in the number
+    num_bits = n.bit_length()
+    
+    # If there are less than 3 bits, there are no middle bits to toggle
+    if num_bits < 3:
+        return n
+    
+    # Create a mask that has all bits set except the first and last
+    mask = (1 << (num_bits - 1)) - 1  # Sets all bits
+    mask &= ~(1 | (1 << (num_bits - 1)))  # Clears the first and last bit
+    
+    # Toggle the middle bits by XORing the number with the mask
+    result = n ^ mask
+    
+    return result
+"
+120,ReAct (traceback),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_length = 0
+    current_length = 0
+    
+    for char in s:
+        if char.isupper():
+            current_length += 1
+            max_length = max(max_length, current_length)
+        else:
+            current_length = 0
+    
+    return max_length
+"
+121,ReAct (traceback),Mbpp/77,True,,"def is_Diff(n):
+    # Convert the number to a string to easily access each digit
+    str_n = str(n)
+    # Calculate the alternating sum of the digits
+    alt_sum = sum(int(str_n[i]) if i % 2 == 0 else -int(str_n[i]) for i in range(len(str_n)))
+    # Check if the alternating sum is divisible by 11
+    return alt_sum % 11 == 0
+"
+122,ReAct (traceback),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+123,ReAct (traceback),Mbpp/593,True,,"def removezero_ip(ip):
+    return '.'.join([str(int(part)) for part in ip.split('.')])
+"
+124,ReAct (traceback),Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+125,ReAct (traceback),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    if not nested_lists:
+        return []
+    
+    # Flatten the nested list and count occurrences of each element
+    from collections import Counter
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+126,ReAct (traceback),Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    pattern = r'^-?\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+127,ReAct (traceback),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i - 1)**2 for i in range(1, n + 1))
+"
+128,ReAct (traceback),Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+129,ReAct (traceback),Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+130,ReAct (traceback),Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+131,ReAct (traceback),Mbpp/14,True,,"def find_Volume(base, height, length):
+    triangle_area = 0.5 * base * height
+    return triangle_area * length
+"
+132,ReAct (traceback),Mbpp/92,True,,"def is_undulating(number):
+    str_num = str(number)
+    if len(str_num) < 3 or len(set(str_num)) != 2:
+        return False
+    return all(str_num[i] != str_num[i+1] for i in range(len(str_num)-1))
+"
+133,ReAct (traceback),Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # In case the rotation count is greater than list length
+    return lst[-k:] + lst[:-k]
+"
+134,ReAct (traceback),Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Remove any leading or trailing whitespace
+    s = s.strip()
+    # Check if the string is empty after stripping
+    if not s:
+        return False
+    # Check if the string contains only digits or a single '-' sign at the beginning
+    if s[0] == '-' and len(s) > 1 and s[1:].isdigit():
+        return True
+    elif s.isdigit():
+        return True
+    else:
+        return False
+"
+135,ReAct (traceback),Mbpp/564,True,,"def count_Pairs(arr, n):
+    from collections import Counter
+    
+    # Count the frequency of each element in the array
+    freq = Counter(arr)
+    # Calculate the number of ways to pick 2 different elements
+    unequal_pairs = 0
+    total_pairs = n * (n - 1) // 2
+    for count in freq.values():
+        unequal_pairs += (count * (n - count))
+    
+    # The number of unequal pairs is the total pairs minus the pairs of equal elements
+    unequal_pairs //= 2
+    return unequal_pairs
+"
+136,ReAct (expected_vs_actual),Mbpp/739,True,,"def find_Index(n):
+    low, high = 1, 100000
+    while low < high:
+        mid = (low + high) // 2
+        tri_num = mid * (mid + 1) // 2
+        if len(str(tri_num)) < n:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+"
+137,ReAct (expected_vs_actual),Mbpp/300,True,,"from math import comb
+
+def count_binary_seq(n):
+    total_count = 0
+    for k in range(n + 1):
+        total_count += comb(n, k) ** 2
+    return total_count
+"
+138,ReAct (expected_vs_actual),Mbpp/137,True,,"def zero_count(arr):
+    zero_count = arr.count(0)
+    non_zero_count = len(arr) - zero_count
+    if non_zero_count == 0:
+        return 0.0
+    return zero_count / non_zero_count
+"
+139,ReAct (expected_vs_actual),Mbpp/435,True,,"def last_Digit(n):
+    return n % 10
+"
+140,ReAct (expected_vs_actual),Mbpp/427,True,,"def change_date_format(date_str):
+    year, month, day = date_str.split('-')
+    return f'{day}-{month}-{year}'
+"
+141,ReAct (expected_vs_actual),Mbpp/310,True,,"def string_to_tuple(input_string):
+    return tuple(input_string.replace("" "", """"))
+"
+142,ReAct (expected_vs_actual),Mbpp/391,True,,"def convert_list_dictionary(keys, names, scores):
+    return [{keys[i]: {names[i]: scores[i]}} for i in range(len(keys))]
+"
+143,ReAct (expected_vs_actual),Mbpp/118,True,,"def string_to_list(input_string):
+    return input_string.split()
+"
+144,ReAct (expected_vs_actual),Mbpp/796,True,,"def return_sum(d):
+    return sum(d.values())
+"
+145,ReAct (expected_vs_actual),Mbpp/620,True,,"def largest_subset(nums):
+    nums.sort()
+    dp = [1] * len(nums)
+    max_size = 1
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0:
+                dp[i] = max(dp[i], dp[j] + 1)
+        max_size = max(max_size, dp[i])
+    return max_size
+"
+146,ReAct (expected_vs_actual),Mbpp/735,True,,"def toggle_middle_bits(n):
+    # Calculate the number of bits in the number
+    num_bits = n.bit_length()
+    
+    # If there are less than 3 bits, there are no middle bits to toggle
+    if num_bits < 3:
+        return n
+    
+    # Create a mask that has all bits set except the first and last
+    mask = (1 << (num_bits - 1)) - 1  # Sets all bits
+    mask &= ~(1 | (1 << (num_bits - 1)))  # Clears the first and last bit
+    
+    # Toggle the middle bits by XORing the number with the mask
+    result = n ^ mask
+    
+    return result
+"
+147,ReAct (expected_vs_actual),Mbpp/806,True,,"def max_run_uppercase(s):
+    max_length = 0
+    current_length = 0
+    
+    for char in s:
+        if char.isupper():
+            current_length += 1
+            max_length = max(max_length, current_length)
+        else:
+            current_length = 0
+    
+    return max_length
+"
+148,ReAct (expected_vs_actual),Mbpp/77,True,,"def is_Diff(n):
+    # Convert the number to a string to easily access each digit
+    str_n = str(n)
+    # Calculate the alternating sum of the digits
+    alt_sum = sum(int(str_n[i]) if i % 2 == 0 else -int(str_n[i]) for i in range(len(str_n)))
+    # Check if the alternating sum is divisible by 11
+    return alt_sum % 11 == 0
+"
+149,ReAct (expected_vs_actual),Mbpp/16,True,,"import re
+
+def text_lowercase_underscore(s):
+    pattern = r'^[a-z]+_[a-z]+$'
+    return bool(re.match(pattern, s))
+"
+150,ReAct (expected_vs_actual),Mbpp/593,True,,"def removezero_ip(ip):
+    return '.'.join([str(int(part)) for part in ip.split('.')])
+"
+151,ReAct (expected_vs_actual),Mbpp/577,True,,"def last_Digit_Factorial(n):
+    if n < 5:
+        return int(str(factorial(n))[-1])
+    return 0
+
+def factorial(num):
+    if num == 0 or num == 1:
+        return 1
+    else:
+        return num * factorial(num - 1)
+"
+152,ReAct (expected_vs_actual),Mbpp/244,True,,"import math
+
+def next_Perfect_Square(n):
+    # Calculate the square root of the given number and round up to the nearest integer
+    sqrt_n = math.ceil(math.sqrt(n))
+    # Return the square of the rounded-up square root, ensuring it's the next perfect square
+    return (sqrt_n + 1) ** 2 if n == sqrt_n ** 2 else sqrt_n ** 2
+"
+153,ReAct (expected_vs_actual),Mbpp/765,True,,"def is_polite(n):
+    count, num = 0, 0
+    while count <= n:
+        num += 1
+        if bin(num).count('1') > 1 or num == 1:  # Check if the number is not a power of 2 and not 1
+            count += 1
+    return num
+"
+154,ReAct (expected_vs_actual),Mbpp/119,True,,"def search(arr):
+    left, right = 0, len(arr) - 1
+    
+    while left < right:
+        mid = (left + right) // 2
+        
+        # Ensure mid is even
+        if mid % 2 == 1:
+            mid -= 1
+        
+        # Check if the unique element is in the left pair
+        if arr[mid] != arr[mid + 1]:
+            right = mid
+        else:
+            left = mid + 2
+    
+    return arr[left]
+"
+155,ReAct (expected_vs_actual),Mbpp/111,True,,"def common_in_nested_lists(nested_lists):
+    if not nested_lists:
+        return []
+    
+    # Flatten the nested list and count occurrences of each element
+    from collections import Counter
+    flat_list = [item for sublist in nested_lists for item in sublist]
+    element_counts = Counter(flat_list)
+    
+    # Find elements that appear in all sublists
+    common_elements = [element for element, count in element_counts.items() if count == len(nested_lists)]
+    
+    return common_elements
+"
+156,ReAct (expected_vs_actual),Mbpp/759,True,,"import re
+
+def is_decimal(s):
+    pattern = r'^-?\d+\.\d{2}$'
+    return bool(re.match(pattern, s))
+"
+157,ReAct (expected_vs_actual),Mbpp/267,True,,"def square_Sum(n):
+    return sum((2 * i - 1)**2 for i in range(1, n + 1))
+"
+158,ReAct (expected_vs_actual),Mbpp/247,True,,"def lps(s):
+    def dp(i, j):
+        if i > j:
+            return 0
+        if i == j:
+            return 1
+        if s[i] == s[j]:
+            return 2 + dp(i + 1, j - 1)
+        return max(dp(i + 1, j), dp(i, j - 1))
+    
+    return dp(0, len(s) - 1)
+"
+159,ReAct (expected_vs_actual),Mbpp/790,True,,"def even_position(lst):
+    for i in range(0, len(lst), 2):
+        if lst[i] % 2 != 0:
+            return False
+    return True
+"
+160,ReAct (expected_vs_actual),Mbpp/639,True,,"def sample_nam(names):
+    total_length = 0
+    for name in names:
+        if name[0].isupper():
+            total_length += len(name)
+    return total_length
+"
+161,ReAct (expected_vs_actual),Mbpp/14,True,,"def find_Volume(base, height, length):
+    triangle_area = 0.5 * base * height
+    return triangle_area * length
+"
+162,ReAct (expected_vs_actual),Mbpp/92,True,,"def is_undulating(number):
+    str_num = str(number)
+    if len(str_num) < 3 or len(set(str_num)) != 2:
+        return False
+    return all(a == b or a == c for a, b, c in zip(str_num, str_num[1:], str_num[2:]))
+"
+163,ReAct (expected_vs_actual),Mbpp/743,True,,"def rotate_right(lst, k):
+    n = len(lst)
+    k = k % n  # In case the rotation count is greater than list length
+    return lst[-k:] + lst[:-k]
+"
+164,ReAct (expected_vs_actual),Mbpp/113,True,,"def check_integer(s):
+    """"""
+    Check if the given string represents an integer.
+    
+    Args:
+    s (str): The string to check.
+    
+    Returns:
+    bool: True if the string represents an integer, False otherwise.
+    """"""
+    # Remove any leading or trailing whitespace
+    s = s.strip()
+    # Check if the string is empty after stripping
+    if not s:
+        return False
+    # Check if the string contains only digits or a single '-' sign at the beginning
+    if s[0] == '-' and len(s) > 1 and s[1:].isdigit():
+        return True
+    elif s.isdigit():
+        return True
+    else:
+        return False
+"

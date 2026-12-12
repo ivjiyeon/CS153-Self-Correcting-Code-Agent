@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method: comparison & difference [95\% CI] & fixed & broken & extra tokens \\
+\midrule
+Self-reflection: Full history vs Latest attempt & 0.005 [-0.015, 0.025] & 3 & 2 & 228.000 \\
+Feedback repair (a) pass/fail: Full history vs Latest attempt & 0.010 [-0.015, 0.035] & 4 & 2 & 201.000 \\
+Feedback repair (b) traceback: Full history vs Latest attempt & 0.000 [-0.020, 0.020] & 2 & 2 & 268.000 \\
+Feedback repair (c) expected vs actual: Full history vs Latest attempt & 0.005 [-0.010, 0.025] & 2 & 1 & 332.000 \\
+Self-reflection: Flattened history vs Latest attempt & 0.010 [0.000, 0.025] & 2 & 0 & 129.000 \\
+Feedback repair (a) pass/fail: Flattened history vs Latest attempt & 0.010 [-0.010, 0.030] & 3 & 1 & 136.000 \\
+Feedback repair (b) traceback: Flattened history vs Latest attempt & 0.005 [-0.010, 0.020] & 2 & 1 & 187.000 \\
+Feedback repair (c) expected vs actual: Flattened history vs Latest attempt & 0.005 [0.000, 0.015] & 1 & 0 & 273.000 \\
+\bottomrule
+\end{tabular}
+\caption{History modes compared with latest attempt on the same problems (hidden pass rate)}
+\label{tab:history_ablation_paired}
+\end{table}

@@ -1,0 +1,7 @@
+,problems,hidden pass [95% CI],visible pass,standard pass (visible+hidden),overfit gap,  of which hard-coded,  of which other,hard-coded (all answers),repair rate,repeat rate,mean rounds,mean tokens,uses hidden tests as feedback
+single shot,200,"0.705 [0.640, 0.770]",0.82,0.7,0.12,0.0,0.12,0.0,,,0.0,235.59,False
+self-reflection,200,"0.735 [0.670, 0.795]",0.865,0.73,0.135,0.0,0.135,0.0,0.1016949152542373,0.7687074829931972,0.735,683.525,False
+best-of-N,200,"0.750 [0.685, 0.805]",0.915,0.75,0.165,0.0,0.165,0.0,0.1864406779661017,,0.0,2367.905,False
+ReAct (pass_fail),200,"0.735 [0.670, 0.795]",0.87,0.735,0.135,0.0,0.135,0.0,0.11864406779661017,0.5985915492957746,0.71,672.53,False
+ReAct (traceback),200,"0.740 [0.675, 0.800]",0.88,0.74,0.14,0.0,0.14,0.0,0.13559322033898305,0.5639097744360902,0.665,747.195,False
+ReAct (expected_vs_actual),200,"0.745 [0.680, 0.805]",0.89,0.745,0.145,0.0,0.145,0.0,0.13559322033898305,0.5538461538461539,0.65,867.415,False

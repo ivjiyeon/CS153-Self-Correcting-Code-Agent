@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & hidden pass [95\% CI] & visible pass & overfitting gap & hard-coded & repair rate & repeat rate & mean rounds & mean tokens \\
+\midrule
+Single-shot & 0.705 [0.640, 0.770] & 0.820 & 0.120 & 0.000 &  &  & 0.000 & 236.000 \\
+Self-reflection & 0.725 [0.660, 0.785] & 0.855 & 0.130 & 0.000 & 0.085 & 0.766 & 0.770 & 554.000 \\
+Best-of-N (N = 10) & 0.750 [0.685, 0.805] & 0.915 & 0.165 & 0.000 & 0.186 &  & 0.000 & 2368.000 \\
+Feedback repair (a) pass/fail & 0.725 [0.660, 0.790] & 0.870 & 0.145 & 0.000 & 0.085 & 0.605 & 0.760 & 537.000 \\
+Feedback repair (b) traceback & 0.735 [0.675, 0.795] & 0.870 & 0.135 & 0.005 & 0.119 & 0.582 & 0.730 & 560.000 \\
+Feedback repair (c) expected vs actual & 0.740 [0.675, 0.800] & 0.885 & 0.150 & 0.000 & 0.119 & 0.577 & 0.680 & 595.000 \\
+\bottomrule
+\end{tabular}
+\caption{Main results (Latest attempt, 200 problems)}
+\label{tab:main_results_latest}
+\end{table}

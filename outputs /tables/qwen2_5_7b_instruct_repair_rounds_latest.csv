@@ -1,0 +1,5 @@
+Method,entered the loop,fixed on visible,fixed on hidden,mean rounds (in loop),repeat rate,gain round 1,gain round 2,gain round 3,gain round 4,gain round 5
+Self-reflection,36,7,5,4.28,0.766,0.015,0.01,-0.005,0.005,-0.005
+Feedback repair (a) pass/fail,36,10,5,4.22,0.605,0.015,0.005,-0.005,0.01,-0.005
+Feedback repair (b) traceback,36,10,7,4.06,0.582,0.015,0.02,-0.005,0.005,-0.005
+Feedback repair (c) expected vs actual,36,13,8,3.81,0.577,0.025,0.01,0.0,0.0,0.0

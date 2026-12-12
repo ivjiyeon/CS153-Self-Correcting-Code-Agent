@@ -1,0 +1,5 @@
+Method,hidden pass (latest),hidden pass (full_history),hidden pass (flat_history),mean tokens (latest),mean tokens (full_history),mean tokens (flat_history),repeat rate (latest),repeat rate (full_history),repeat rate (flat_history)
+Self-reflection,0.725,0.73,0.735,554,783,684,0.766,0.786,0.769
+Feedback repair (a) pass/fail,0.725,0.735,0.735,537,738,673,0.605,0.521,0.599
+Feedback repair (b) traceback,0.735,0.735,0.74,560,828,747,0.582,0.547,0.564
+Feedback repair (c) expected vs actual,0.74,0.745,0.745,595,927,867,0.577,0.433,0.554

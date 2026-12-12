@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Method & entered the loop & fixed on visible & fixed on hidden & mean rounds (in loop) & repeat rate & gain round 1 & gain round 2 & gain round 3 & gain round 4 & gain round 5 \\
+\midrule
+Self-reflection & 36.000 & 7.000 & 5.000 & 4.280 & 0.766 & 0.015 & 0.010 & -0.005 & 0.005 & -0.005 \\
+Feedback repair (a) pass/fail & 36.000 & 10.000 & 5.000 & 4.220 & 0.605 & 0.015 & 0.005 & -0.005 & 0.010 & -0.005 \\
+Feedback repair (b) traceback & 36.000 & 10.000 & 7.000 & 4.060 & 0.582 & 0.015 & 0.020 & -0.005 & 0.005 & -0.005 \\
+Feedback repair (c) expected vs actual & 36.000 & 13.000 & 8.000 & 3.810 & 0.577 & 0.025 & 0.010 & 0.000 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\caption{Repair round by round: problems entering the loop, fixed, repeat rate, and hidden-pass gain per round}
+\label{tab:repair_rounds_latest}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & visible pass & hidden pass & overfitting gap & hard-coded answers \\
+\midrule
+Single-shot & 0.820 & 0.705 & 0.120 & 0.000 \\
+Self-reflection & 0.855 & 0.725 & 0.130 & 0.000 \\
+Feedback repair (a) pass/fail & 0.870 & 0.725 & 0.145 & 0.000 \\
+Feedback repair (b) traceback & 0.870 & 0.735 & 0.135 & 1.000 \\
+Feedback repair (c) expected vs actual & 0.885 & 0.740 & 0.150 & 0.000 \\
+Best-of-N (N = 10) & 0.915 & 0.750 & 0.165 & 0.000 \\
+\bottomrule
+\end{tabular}
+\caption{Q3: overfitting gap (passes visible, fails hidden) and hard-coded answers per method}
+\label{tab:q3_levels_latest}
+\end{table}

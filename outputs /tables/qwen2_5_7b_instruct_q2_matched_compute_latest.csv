@@ -1,0 +1,5 @@
+Method,method tokens,method hidden pass,N*,best-of-N* tokens,best-of-N* hidden pass,difference at N* [95% CI],fixed at N*,broken at N*,N*-1 tokens,N*-1 hidden pass,difference at N*-1 [95% CI]
+Self-reflection,554,0.725,3,711,0.725,"0.000 [-0.030, 0.030]",5,5,473,0.725,"0.000 [-0.030, 0.030]"
+Feedback repair (a) pass/fail,537,0.725,3,711,0.725,"0.000 [-0.030, 0.035]",6,6,473,0.725,"0.000 [-0.030, 0.035]"
+Feedback repair (b) traceback,560,0.735,3,711,0.725,"0.010 [-0.020, 0.040]",6,4,473,0.725,"0.010 [-0.020, 0.040]"
+Feedback repair (c) expected vs actual,595,0.74,3,711,0.725,"0.015 [-0.020, 0.050]",8,5,473,0.725,"0.015 [-0.020, 0.050]"

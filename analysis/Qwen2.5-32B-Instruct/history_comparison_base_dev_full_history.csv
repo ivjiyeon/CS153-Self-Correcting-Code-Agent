@@ -1,0 +1,5 @@
+,hidden pass (latest),hidden pass (full_history),mean tokens (latest),mean tokens (full_history),problems,difference,95% CI low,95% CI high,fixed by b,broken by b
+self-reflection,0.77,0.8,437.01,509.72,200.0,0.03,0.01,0.055,6.0,0.0
+ReAct (pass_fail),0.795,0.805,379.885,477.645,200.0,0.01,-0.01,0.03,3.0,1.0
+ReAct (traceback),0.805,0.795,385.61,536.675,200.0,-0.01,-0.03,0.01,1.0,3.0
+ReAct (expected_vs_actual),0.805,0.8,393.37,560.59,200.0,-0.005,-0.025,0.01,1.0,2.0

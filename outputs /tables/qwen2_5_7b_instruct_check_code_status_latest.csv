@@ -1,0 +1,7 @@
+Method,attempts,missing function,syntax error,final answers missing function
+Single-shot,200,0,0,0
+Best-of-N (N = 10),2000,0,4,0
+Self-reflection,154,0,0,0
+Feedback repair (a) pass/fail,152,5,0,1
+Feedback repair (b) traceback,146,5,0,1
+Feedback repair (c) expected vs actual,137,5,0,1

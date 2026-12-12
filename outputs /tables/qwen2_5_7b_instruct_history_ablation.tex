@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Method & hidden pass (latest) & hidden pass (full\_history) & hidden pass (flat\_history) & mean tokens (latest) & mean tokens (full\_history) & mean tokens (flat\_history) & repeat rate (latest) & repeat rate (full\_history) & repeat rate (flat\_history) \\
+\midrule
+Self-reflection & 0.725 & 0.730 & 0.735 & 554.000 & 783.000 & 684.000 & 0.766 & 0.786 & 0.769 \\
+Feedback repair (a) pass/fail & 0.725 & 0.735 & 0.735 & 537.000 & 738.000 & 673.000 & 0.605 & 0.521 & 0.599 \\
+Feedback repair (b) traceback & 0.735 & 0.735 & 0.740 & 560.000 & 828.000 & 747.000 & 0.582 & 0.547 & 0.564 \\
+Feedback repair (c) expected vs actual & 0.740 & 0.745 & 0.745 & 595.000 & 927.000 & 867.000 & 0.577 & 0.433 & 0.554 \\
+\bottomrule
+\end{tabular}
+\caption{History ablation: hidden pass rate, mean tokens and repeat rate per mode}
+\label{tab:history_ablation}
+\end{table}

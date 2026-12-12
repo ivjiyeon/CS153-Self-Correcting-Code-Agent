@@ -1,5 +1,5 @@
 ,hidden pass (latest),hidden pass (flat_history),mean tokens (latest),mean tokens (flat_history),problems,difference,95% CI low,95% CI high,fixed by b,broken by b
-self-reflection,0.6,0.61,760.06,954.22,200.0,0.01,0.0,0.025,2.0,0.0
-ReAct (pass_fail),0.61,0.61,726.07,972.145,200.0,0.0,-0.015,0.015,1.0,1.0
-ReAct (traceback),0.605,0.61,813.075,1202.26,200.0,0.005,-0.015,0.03,3.0,2.0
-ReAct (expected_vs_actual),0.61,0.61,906.605,1503.615,200.0,0.0,-0.02,0.02,2.0,2.0
+self-reflection,0.585,0.605,766.715,950.68,200.0,0.02,0.005,0.04,4.0,0.0
+ReAct (pass_fail),0.595,0.605,738.51,985.625,200.0,0.01,0.0,0.025,2.0,0.0
+ReAct (traceback),0.6,0.6,789.68,1157.91,200.0,0.0,0.0,0.0,0.0,0.0
+ReAct (expected_vs_actual),0.61,0.61,867.165,1363.495,200.0,0.0,-0.02,0.02,2.0,2.0

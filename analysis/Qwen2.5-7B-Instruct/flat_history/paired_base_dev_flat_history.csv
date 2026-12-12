@@ -1,0 +1,7 @@
+,problems,difference,95% CI low,95% CI high,fixed by b,broken by b
+ReAct (pass_fail) vs single shot,200.0,0.03,0.005,0.06,7.0,1.0
+ReAct (pass_fail) vs self-reflection,200.0,0.0,-0.02,0.02,2.0,2.0
+ReAct (traceback) vs single shot,200.0,0.035,0.01,0.065,8.0,1.0
+ReAct (traceback) vs self-reflection,200.0,0.005,-0.015,0.025,3.0,2.0
+ReAct (expected_vs_actual) vs single shot,200.0,0.04,0.015,0.07,8.0,0.0
+ReAct (expected_vs_actual) vs self-reflection,200.0,0.01,-0.005,0.03,3.0,1.0

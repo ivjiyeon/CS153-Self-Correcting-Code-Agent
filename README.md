@@ -76,6 +76,10 @@ The data from `prepare_data.py` does not depend on the model, so do not redo it.
    `Qwen/Qwen2.5-7B-Instruct`. (`Qwen/Qwen2.5-Coder-7B-Instruct` changes the size *and* the code specialisation at once.)
 2. **Download it on the login node** (internet needed): `python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset`
    saves it in `models/Qwen2.5-7B-Instruct/`.
+   If Hugging Face Hub fails with `Internal Writer Error: Background writer channel closed`, retry with its Xet
+   transfer backend disabled; completed files are reused:
+   `HF_HUB_DISABLE_XET=1 python download_assets.py --model_name Qwen/Qwen2.5-7B-Instruct --skip_dataset`.
+   If the retry fails too, check the login node's available disk space and your storage quota.
 3. **Pilot on a GPU node,** and watch memory and time per problem. The id is enough: the model is loaded from
    `models/Qwen2.5-7B-Instruct/` when that folder exists, so the compute node needs no internet.
    `python run_experiment.py --model_name Qwen/Qwen2.5-7B-Instruct --num_problems 10 --results_root results_pilot`
